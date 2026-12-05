@@ -83,14 +83,14 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
 |---|---|---|---|---|:-:|:-:|---|
-| `CT-E3.01` | RF01, RN05 | Cadastrar nova ideia e voltar ao Dashboard | Contadores (Total/Dev/Concluídas/Alta) e *Últimas ideias* atualizam no `onResume()` | `ENV-01` | ⬜ | — | |
-| `CT-E3.02` | RN01 | Tentar salvar formulário com título ou descrição vazios/espaços | Exibe `setError()`, foca o campo e impede salvamento | `ENV-01` | ⬜ | — | |
-| `CT-E3.03` | RF05 | Filtrar simultaneamente por texto + categoria + status + prioridade | Lista exibe somente itens compatíveis; exibe estado vazio se zero | `ENV-01` | ⬜ | — | |
-| `CT-E3.04` | RF08, RN03, RN04 | Arquivar ideia com confirmação | `AlertDialog` solicita confirmação; ideia some da lista padrão e incrementa aviso de arquivadas | `ENV-01` | ⬜ | — | |
-| `CT-E3.05` | RF05, RN03 | Selecionar filtro `Status = Arquivada` | Ideias arquivadas aparecem na listagem | `ENV-01` | ⬜ | — | |
-| `CT-E3.06` | RF07, RN02 | Marcar ideia como `Concluida` e abrir na Lista e nos Detalhes | Botão **Editar** oculto; tentativa direta bloqueada com aviso | `ENV-01` | ⬜ | — | |
-| `CT-E3.07` | RF09, RN04 | Excluir ideia pelo `ContextMenu` (toque longo) e pela tela de Detalhes | Pede confirmação em `AlertDialog`, remove do banco e atualiza lista | `ENV-01` | ⬜ | — | |
-| `CT-E3.08` | RF06 | Abrir Detalhes de uma ideia existente | Exibe todos os campos + data formatada `dd/MM/yyyy HH:mm` | `ENV-01` | ⬜ | — | |
+| `CT-E3.01` | RF01, RN05 | Cadastrar nova ideia e voltar ao Dashboard | Contadores (Total/Desenvolvendo/Concluídas/Alta) e *Últimas ideias* atualizam no `onResume()` | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (ajuste visual de rótulo KPI) |
+| `CT-E3.02` | RN01 | Tentar salvar formulário com título ou descrição vazios/espaços | Exibe `setError()`, foca o campo e impede salvamento | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E3.03` | RF05 | Filtrar simultaneamente por texto + categoria + status + prioridade | Lista exibe somente itens compatíveis; exibe estado vazio se zero | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E3.04` | RF08, RN03, RN04 | Arquivar ideia com confirmação | `AlertDialog` solicita confirmação; ideia some da lista padrão e incrementa aviso de arquivadas | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E3.05` | RF05, RN03 | Selecionar filtro `Status = Arquivada` | Ideias arquivadas aparecem na listagem | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E3.06` | RF07, RN02 | Marcar ideia como `Concluida` e abrir na Lista e nos Detalhes | Botão **Editar** oculto; tentativa direta bloqueada com aviso | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E3.07` | RF09, RN04 | Excluir ideia pelo `ContextMenu` (toque longo) e pela tela de Detalhes | Pede confirmação em `AlertDialog`, remove do banco e atualiza lista | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E3.08` | RF06 | Abrir Detalhes de uma ideia existente | Exibe todos os campos + data formatada `dd/MM/yyyy HH:mm` | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
 
 ---
 
@@ -186,7 +186,7 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
 - **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
-- **Total de Casos por Etapa (CT-E1 a CT-E8):** `10 / 47` aprovados *(Etapas 1 e 2 concluídas ✅)*
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `18 / 47` aprovados *(Etapas 1, 2 e 3 concluídas ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
 - **Bugs abertos:** `0`
 - **Status final da Release `v1.0.0`:** ⬜ Em preparação

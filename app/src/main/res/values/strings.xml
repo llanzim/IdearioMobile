@@ -1,6 +1,67 @@
 <resources>
     <string name="app_name">Ideário</string>
     <string name="app_slogan">Dê vida às suas ideias.</string>
-    <string name="theme_switch_to_dark">Modo Escuro</string>
-    <string name="theme_switch_to_light">Modo Claro</string>
+    <string name="theme_switch_to_dark">Escuro</string>
+    <string name="theme_switch_to_light">Claro</string>
+
+    <!-- Navegação -->
+    <string name="nav_dashboard">Início</string>
+    <string name="nav_ideas">Ideias</string>
+    <string name="nav_map">Mapa</string>
+    <string name="btn_new_idea">+ Nova</string>
+    <string name="btn_back">Voltar</string>
+
+    <!-- Dashboard -->
+    <string name="kpi_total">Total</string>
+    <string name="kpi_developing">Em dev</string>
+    <string name="kpi_completed">Concluídas</string>
+    <string name="kpi_high_priority">Alta</string>
+    <string name="section_recent_ideas">Últimas ideias</string>
+    <string name="action_see_all">Ver todas</string>
+    <string name="banner_instant_idea">Ideia Instantânea: gire o celular para anotar na hora</string>
+    <string name="empty_dashboard">Nenhuma ideia cadastrada ainda. Toque em "+ Nova" para começar!</string>
+
+    <!-- Listagem e Filtros -->
+    <string name="title_my_ideas">Minhas Ideias</string>
+    <string name="hint_search_idea">Buscar ideia por título…</string>
+    <string name="filter_all_categories">Todas categorias</string>
+    <string name="filter_active_status">Ativas</string>
+    <string name="filter_all_priorities">Prioridades</string>
+    <string name="empty_list">Nenhuma ideia encontrada com esses filtros.</string>
+    <string name="menu_view">Visualizar</string>
+    <string name="menu_edit">Editar</string>
+    <string name="menu_archive">Arquivar</string>
+    <string name="menu_delete">Excluir</string>
+
+    <!-- Formulário -->
+    <string name="title_new_idea">Nova Ideia</string>
+    <string name="title_edit_idea">Editar Ideia</string>
+    <string name="title_instant_idea">Ideia Instantânea</string>
+    <string name="hint_title">Título da ideia *</string>
+    <string name="hint_description">Descreva sua ideia e o problema que ela resolve *</string>
+    <string name="label_category">Categoria *</string>
+    <string name="label_priority">Prioridade</string>
+    <string name="label_status">Status</string>
+    <string name="btn_save">Salvar ideia</string>
+    <string name="btn_update">Atualizar ideia</string>
+    <string name="btn_cancel">Cancelar</string>
+
+    <!-- Detalhes -->
+    <string name="title_idea_detail">Detalhes da Ideia</string>
+    <string name="label_description">Descrição</string>
+    <string name="label_created_at">Criada em</string>
+    <string name="msg_completed_locked">Ideia concluída — edição bloqueada.</string>
+
+    <!-- Confirmações e feedback -->
+    <string name="dialog_archive_title">Arquivar ideia?</string>
+    <string name="dialog_archive_msg">A ideia será movida para Arquivadas e ocultada da listagem padrão.</string>
+    <string name="dialog_delete_title">Excluir ideia?</string>
+    <string name="dialog_delete_msg">Essa ação não poderá ser desfeita.</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="msg_saved_ok">Ideia salva com sucesso!</string>
+    <string name="msg_updated_ok">Ideia atualizada com sucesso!</string>
+    <string name="msg_archived_ok">Ideia arquivada com sucesso!</string>
+    <string name="msg_deleted_ok">Ideia excluída com sucesso!</string>
+    <string name="msg_not_found">Ideia não encontrada.</string>
+    <string name="msg_map_coming_soon">Mapa de Ideias será ativado na Etapa 7.</string>
 </resources>
