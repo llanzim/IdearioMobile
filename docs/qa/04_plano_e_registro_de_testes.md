@@ -1,0 +1,195 @@
+# 🧪 Plano e Registro de Testes — Ideário Mobile
+
+**Projeto Individual — Programação III (Desenvolvimento Android)**  
+**Instituição:** Universidade do Estado de Minas Gerais (UEMG) — Unidade Acadêmica de Passos  
+**Curso:** Sistemas de Informação · 2º semestre de 2026  
+**Autor:** Allan Luiz Filipe Oliveira  
+**Professor Orientador:** Prof. Me. Eduardo Henrique Marques Ferreira  
+**Versão do Documento:** 1.0 (Alinhado à Concepção v1.3, Modelagem v1.0 e Design Nebulosa)
+
+---
+
+## 1. Estratégia de Validação e Critérios de Aprovação
+
+A qualidade do **Ideário Mobile** será validada em **quatro níveis complementares**, com registro obrigatório ao final de cada etapa de desenvolvimento e antes da entrega final no GitHub:
+
+1. **Verificação de Build e Análise Estática:** `./gradlew assembleDebug` e `./gradlew lintDebug` sem erros bloqueantes.
+2. **Testes Unitários Automatizados (`./gradlew test`):** cobertura em JUnit das regras puras de negócio (`IdeiaFiltroService`, validações `RN01`–`RN03`, estado de edição e filtros).
+3. **Testes Manuais Incrementais por Etapa (Etapas 1 a 8):** execução guiada em emulador e/ou dispositivo físico, sempre validando **caminho feliz**, **erros/entradas inválidas** e **permissões negadas**.
+4. **Teste Total Integrado (End-to-End):** validação completa de ponta a ponta antes do fechamento da versão `v1.0.0`.
+
+### Legenda de Status
+- `⬜ Pendente` — aguardando execução
+- `✅ Passou` — comportamento idêntico ao esperado
+- `❌ Falhou` — divergência encontrada (abrir registro na Seção 6)
+- `🔁 Revalidado` — corrigido e aprovado em novo teste
+
+### Ambientes de Teste Utilizados
+
+| ID | Ambiente | Modelo / AVD | Versão Android (API) | Sensores Físicos? |
+|---|---|---|---|---|
+| `ENV-01` | Emulador Android Studio | *(preencher ex.: Pixel 7 API 35)* | *(preencher)* | Simulados |
+| `ENV-02` | Smartphone Físico (USB) | *(preencher modelo do aparelho)* | *(preencher)* | Sim (Câmera, Mic, GPS, Giroscópio) |
+
+---
+
+## 2. Suite de Testes Unitários Automatizados (JUnit — `app/src/test/`)
+
+| ID | Classe / Método Alvo | Cenário Testado | Resultado Esperado | Status | Data |
+|---|---|---|---|:-:|:-:|
+| `TU01` | `IdeaFilterService.validateInput` | Título vazio ou apenas espaços (`"   "`) | Retorna erro `"Título é obrigatório."` (`RN01`) | ⬜ | — |
+| `TU02` | `IdeaFilterService.validateInput` | Descrição vazia ou apenas espaços | Retorna erro `"Descrição é obrigatória."` (`RN01`) | ⬜ | — |
+| `TU03` | `IdeaFilterService.validateInput` | Categoria nula ou `<= 0` | Retorna erro `"Categoria é obrigatória."` (`RN01`) | ⬜ | — |
+| `TU04` | `IdeaFilterService.validateInput` | Título, descrição e categoria válidos | Retorna `null` (válido) | ⬜ | — |
+| `TU05` | `IdeaFilterService.isEditable` | Ideia com status `Concluida` | Retorna `false` (`RN02`) | ⬜ | — |
+| `TU06` | `IdeaFilterService.isEditable` | Ideia com status `Ideia`, `Desenvolvendo` ou `Arquivada` | Retorna `true` | ⬜ | — |
+| `TU07` | `IdeaFilterService.filter` | Filtro de status vazio com ideias arquivadas na lista | Oculta todas as `Arquivada` (`RN03`) | ⬜ | — |
+| `TU08` | `IdeaFilterService.filter` | Filtro de status = `"Arquivada"` | Retorna somente ideias `Arquivada` | ⬜ | — |
+| `TU09` | `IdeaFilterService.filter` | Busca case-insensitive (`"carona"`) + categoria + prioridade | Retorna apenas itens que atendem aos 3 critérios simultaneamente | ⬜ | — |
+| `TU10` | `IdeaModel.hasLocation` | Latitude/longitude nulas vs. preenchidas | Retorna `false` se algum for nulo; `true` se ambos presentes | ⬜ | — |
+
+---
+
+## 3. Registro de Testes por Etapa (Incrementais)
+
+### Etapa 1 — Estrutura Base, Tema Nebulosa (Claro/Escuro) e Logo Cristal Branco
+*Critério de saída: projeto compila limpo, logo adaptativa exibida corretamente e alternância Claro/Escuro funcionando e persistida.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E1.01` | RNF01, RNF12 | Executar `./gradlew assembleDebug` em projeto limpo | Build `BUILD SUCCESSFUL` sem erros | VM/PC | ⬜ | — | |
+| `CT-E1.02` | Seção 3 | Instalar app e conferir ícone na tela inicial (wallpaper claro e escuro) | Logo *Cristal Branco* centralizada sem cortes | `ENV-02` | ⬜ | — | |
+| `CT-E1.03` | RF20 | Alternar tema do sistema Android (Claro ↔ Escuro) | App adapta cores (`values/` vs `values-night/`) automaticamente | `ENV-02` | ⬜ | — | |
+| `CT-E1.04` | RF20 | Usar botão manual Claro/Escuro, fechar e reabrir o app | Preferência salva em `SharedPreferences` mantida | `ENV-02` | ⬜ | — | |
+| `CT-E1.05` | RNF09 | Conferir `AndroidManifest.xml` (Activities e `FileProvider`) | Apenas `MainActivity` `exported="true"`; `allowBackup="false"` | Revisão | ⬜ | — | |
+
+---
+
+### Etapa 2 — Banco SQLite, Model, DAO e Seed das 10 Categorias
+*Critério de saída: banco criado com integridade referencial, 10 categorias únicas, CRUD seguro e sem vazamento de `Cursor`.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E2.01` | RF02 | Abrir app pela 1ª vez e fechar/reabrir 3 vezes | Exatamente 10 categorias cadastradas, sem duplicação | `ENV-01` | ⬜ | — | |
+| `CT-E2.02` | RF03, RF07 | Inserir, listar, buscar por ID e alterar ideia via DAO | Dados e datas (`data_criacao`, `data_atualizacao`) gravados corretamente | `ENV-01` | ⬜ | — | |
+| `CT-E2.03` | RNF07 | Cadastrar título com aspas/SQL (`"Teste' OR '1'='1; DROP TABLE ideia;--"`) | Texto salvo literalmente sem quebrar query ou tabela | `ENV-01` | ⬜ | — | |
+| `CT-E2.04` | RNF06 | Tentar buscar/excluir ID inexistente (`id = 99999`) | Retorna nulo/erro controlado sem crash | `ENV-01` | ⬜ | — | |
+| `CT-E2.05` | RF08, RF09 | Arquivar e excluir ideia pelo DAO | Status muda para `Arquivada`; exclusão remove registro do banco | `ENV-01` | ⬜ | — | |
+
+---
+
+### Etapa 3 — Dashboard, Listagem, Busca, Filtros, Detalhes e Formulário
+*Critério de saída: todo o núcleo funcional do Ideário Web funcionando no Android com validações, confirmações e ciclo de vida `onResume()`.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E3.01` | RF01, RN05 | Cadastrar nova ideia e voltar ao Dashboard | Contadores (Total/Dev/Concluídas/Alta) e *Últimas ideias* atualizam no `onResume()` | `ENV-01` | ⬜ | — | |
+| `CT-E3.02` | RN01 | Tentar salvar formulário com título ou descrição vazios/espaços | Exibe `setError()`, foca o campo e impede salvamento | `ENV-01` | ⬜ | — | |
+| `CT-E3.03` | RF05 | Filtrar simultaneamente por texto + categoria + status + prioridade | Lista exibe somente itens compatíveis; exibe estado vazio se zero | `ENV-01` | ⬜ | — | |
+| `CT-E3.04` | RF08, RN03, RN04 | Arquivar ideia com confirmação | `AlertDialog` solicita confirmação; ideia some da lista padrão e incrementa aviso de arquivadas | `ENV-01` | ⬜ | — | |
+| `CT-E3.05` | RF05, RN03 | Selecionar filtro `Status = Arquivada` | Ideias arquivadas aparecem na listagem | `ENV-01` | ⬜ | — | |
+| `CT-E3.06` | RF07, RN02 | Marcar ideia como `Concluida` e abrir na Lista e nos Detalhes | Botão **Editar** oculto; tentativa direta bloqueada com aviso | `ENV-01` | ⬜ | — | |
+| `CT-E3.07` | RF09, RN04 | Excluir ideia pelo `ContextMenu` (toque longo) e pela tela de Detalhes | Pede confirmação em `AlertDialog`, remove do banco e atualiza lista | `ENV-01` | ⬜ | — | |
+| `CT-E3.08` | RF06 | Abrir Detalhes de uma ideia existente | Exibe todos os campos + data formatada `dd/MM/yyyy HH:mm` | `ENV-01` | ⬜ | — | |
+
+---
+
+### Etapa 4 — Câmera (Foto + Vídeo), `FileProvider` e Galeria Interna
+*Critério de saída: captura e exibição de foto e vídeo via `FileProvider`, galeria funcional e zero crash em cancelamento ou permissão negada.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E4.01` | RN08 | Negar permissão `CAMERA` ao tocar em Tirar Foto / Gravar Vídeo | Exibe `Toast` explicativo; app continua funcionando normalmente | `ENV-02` | ⬜ | — | |
+| `CT-E4.02` | RF10 | Conceder `CAMERA`, tirar foto e salvar ideia | Arquivo `FOTO_*.jpg` salvo em `midias/`; miniatura exibida no Formulário e nos Detalhes | `ENV-02` | ⬜ | — | |
+| `CT-E4.03` | RF11 | Gravar vídeo curto (5–10s), salvar ideia e reproduzir nos Detalhes | Arquivo `VIDEO_*.mp4` salvo em `midias/`; `VideoView` reproduz com controles | `ENV-02` | ⬜ | — | |
+| `CT-E4.04` | RN06 | Abrir câmera (foto ou vídeo) e pressionar **Voltar/Cancelar** sem gravar | Arquivo vazio (`length == 0`) descartado e não aparece na galeria | `ENV-02` | ⬜ | — | |
+| `CT-E4.05` | RF12 | Abrir `MidiasActivity` (Galeria Interna) e selecionar foto/vídeo anterior | Lista mídias válidas (mais recentes primeiro) e vincula o item escolhido à ideia | `ENV-02` | ⬜ | — | |
+| `CT-E4.06` | RNF04, RNF06 | Excluir manualmente o `.jpg`/`.mp4` do disco e abrir Detalhes da ideia | App detecta arquivo ausente e exibe aviso suave sem crash | `ENV-01` | ⬜ | — | |
+
+---
+
+### Etapa 5 — Microfone (Nota de Voz)
+*Critério de saída: gravação `.m4a` e reprodução com `MediaPlayer` estáveis, com liberação correta de recursos.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E5.01` | RN08 | Negar permissão `RECORD_AUDIO` ao tocar em Gravar Voz | Exibe `Toast` amigável sem crash | `ENV-02` | ⬜ | — | |
+| `CT-E5.02` | RF13 | Gravar nota de voz (5–15s), parar e salvar ideia | Arquivo `AUDIO_*.m4a` criado e vinculado; indicador `🎙️` aparece no card | `ENV-02` | ⬜ | — | |
+| `CT-E5.03` | RF13 | Reproduzir, pausar e retomar áudio nos Detalhes | Áudio toca limpo com atualização de estado/progresso | `ENV-02` | ⬜ | — | |
+| `CT-E5.04` | RNF04 | Sair da tela (`Back` ou `Home`) durante gravação ou reprodução | `MediaRecorder`/`MediaPlayer` interrompidos e liberados sem travar microfone | `ENV-02` | ⬜ | — | |
+| `CT-E5.05` | RN06 | Excluir ideia com nota de voz anexada | Registro e arquivo `.m4a` exclusivo removidos | `ENV-02` | ⬜ | — | |
+
+---
+
+### Etapa 6 — Quadro de Rascunho Livre (`ViewCanvas`)
+*Critério de saída: desenho multi-cores fluido, export PNG salvo corretamente e visível em Claro e Escuro.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E6.01` | RF14 | Desenhar traço em Ciano, trocar para Violeta e depois Rosa | Todos os traços anteriores permanecem intactos com suas respectivas cores | `ENV-02` | ⬜ | — | |
+| `CT-E6.02` | RF14 | Usar **Desfazer** e **Limpar** no `ViewCanvas` | Desfazer remove apenas o último traço; Limpar zera todo o quadro | `ENV-02` | ⬜ | — | |
+| `CT-E6.03` | RF14 | Salvar rascunho PNG, salvar ideia e abrir Detalhes (Modo Claro e Escuro) | `RASCUNHO_*.png` salvo em `midias/` e exibido com fundo branco legível nos dois temas | `ENV-02` | ⬜ | — | |
+| `CT-E6.04` | RN06 | Excluir ideia com rascunho anexado | Arquivo `.png` exclusivo removido | `ENV-02` | ⬜ | — | |
+
+---
+
+### Etapa 7 — GPS, Internet (Nominatim HTTPS) e Mapa de Ideias (`osmdroid`)
+*Critério de saída: captura de coordenadas, nome de local via HTTPS, fallback offline e marcadores clicáveis no mapa.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E7.01` | RN08 | Negar permissão de localização | Exibe aviso amigável; permite salvar ideia sem GPS | `ENV-02` | ⬜ | — | |
+| `CT-E7.02` | RF15, RF16 | Capturar GPS com Internet ativa | Salva `latitude`/`longitude` e preenche `local_nome` (bairro/cidade via HTTPS) sem travar a UI | `ENV-02` | ⬜ | — | |
+| `CT-E7.03` | RNF03, RNF06 | Capturar GPS em **Modo Avião** (sem Internet) | Salva coordenadas com fallback textual (`lat, lng`) e aviso de offline, sem crash | `ENV-02` | ⬜ | — | |
+| `CT-E7.04` | RF17 | Abrir `MapaIdeiasActivity` com 2+ ideias geolocalizadas | Exibe tiles OpenStreetMap e marcadores clicáveis; toque no pino abre `DetalheIdeiaActivity` | `ENV-02` | ⬜ | — | |
+| `CT-E7.05` | RF17 | Abrir mapa a partir do botão **Ver no mapa** nos Detalhes de uma ideia | Mapa abre já centralizado na coordenada daquela ideia | `ENV-02` | ⬜ | — | |
+| `CT-E7.06` | RNF04 | Minimizar app estando no mapa/captura GPS | `LocationManager.removeUpdates()` chamado em `onPause()` (ícone de GPS apaga) | `ENV-02` | ⬜ | — | |
+
+---
+
+### Etapa 8 — Giroscópio (*Ideia Instantânea*) e Notificações (`PendingIntent`)
+*Critério de saída: gesto no giroscópio abre cadastro instantâneo com cooldown controlado; notificação abre detalhes corretamente no Android 13+.*
+
+| ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
+|---|---|---|---|---|:-:|:-:|---|
+| `CT-E8.01` | RF18 | No Dashboard, girar/agitar o aparelho | Abre `FormIdeiaActivity` em modo *Ideia Instantânea* com banner e foco no título | `ENV-02` | ⬜ | — | |
+| `CT-E8.02` | RN07 | Agitar continuamente durante 5 segundos | Cooldown de 3s evita abertura de múltiplas telas empilhadas; não dispara já estando no formulário | `ENV-02` | ⬜ | — | |
+| `CT-E8.03` | RNF05 | Testar em emulador sem giroscópio físico | Fallback automático para acelerômetro (`TYPE_ACCELEROMETER`) funciona normalmente | `ENV-01` | ⬜ | — | |
+| `CT-E8.04` | RF19, RN08 | Negar `POST_NOTIFICATIONS` no Android 13+ ao tocar em **Lembrar** | Exibe aviso amigável sem crash | `ENV-02` | ⬜ | — | |
+| `CT-E8.05` | RF19 | Conceder `POST_NOTIFICATIONS` e tocar em **Lembrar** nos Detalhes | Notificação aparece no canal `canal_lembretes` com título e descrição (`BigTextStyle`) | `ENV-02` | ⬜ | — | |
+| `CT-E8.06` | RF19 | Fechar o app e tocar na notificação na barra do Android | App reabre diretamente na `DetalheIdeiaActivity` da ideia correta e o botão Voltar retorna ao app | `ENV-02` | ⬜ | — | |
+
+---
+
+## 4. Teste Total Integrado (End-to-End — Pré-Entrega)
+
+Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteiro como um usuário real:
+
+| ID | Roteiro Integrado (End-to-End) | Resultado Esperado | Amb. | Status | Data |
+|---|---|---|---|:-:|:-:|
+| `E2E-01` | **Jornada Completa Multimídia:** Alternar para Modo Escuro → girar celular (*Ideia Instantânea*) → preencher dados → anexar Foto + Vídeo + Voz + Rascunho + GPS → Salvar → conferir Dashboard → abrir pelo Mapa → enviar Lembrete → fechar app → abrir pela Notificação → reproduzir Vídeo e Voz → editar status para `Concluida` → confirmar bloqueio de edição → arquivar → filtrar arquivadas → excluir e validar limpeza | Fluxo inteiro concluído sem erros, travamentos ou inconsistência visual em ambos os temas | `ENV-02` | ⬜ | — |
+| `E2E-02` | **Resiliência e Ciclo de Vida:** Ativar Modo Avião + negar todas as permissões em instalação limpa + rotacionar a tela em todas as 7 Activities + minimizar e retomar o app | Zero crashes, dados preservados, fallbacks claros e funcionamento offline garantido | `ENV-02` | ⬜ | — |
+| `E2E-03` | **Auditoria Final de Segurança e Entrega:** Rodar `./gradlew clean test assembleDebug` + revisar `git status` (sem `local.properties`/`build/`) + conferir 100% SQL parametrizado, HTTPS, `FileProvider` e `allowBackup="false"` | 100% dos testes JUnit verdes, APK de debug gerado e repositório pronto para entrega | PC/VM | ⬜ | — |
+
+---
+
+## 5. Registro de Defeitos Encontrados e Correções (Bug Log)
+
+> Preencher sempre que qualquer caso de teste acima receber status `❌ Falhou`.
+
+| ID Bug | Etapa / Caso | Descrição do Defeito | Causa Raiz | Correção Aplicada | Commit / Data | Revalidado? |
+|---|---|---|---|---|---|:-:|
+| `BUG-01` | *(exemplo)* | *(descrever falha observada)* | *(causa técnica)* | *(o que foi alterado)* | *(hash / data)* | ⬜ |
+
+---
+
+## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
+
+- **Total de Testes Unitários (JUnit):** `0 / 10` aprovados
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `0 / 47` aprovados
+- **Total de Testes Integrados (E2E):** `0 / 3` aprovados
+- **Bugs abertos:** `0`
+- **Status final da Release `v1.0.0`:** ⬜ Em preparação
+
+> [!NOTE]
+> Este documento corresponde a `docs/qa/04-test-plan-and-log.md` no repositório do projeto e será preenchido a cada etapa concluída até a entrega final.
