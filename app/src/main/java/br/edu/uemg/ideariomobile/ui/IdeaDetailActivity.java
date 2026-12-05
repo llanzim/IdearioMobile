@@ -2,10 +2,18 @@ package br.edu.uemg.ideariomobile.ui;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.media.ExifInterface;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.MediaController;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
@@ -16,6 +24,10 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+
+import java.io.File;
+import java.io.IOException;
 
 import br.edu.uemg.ideariomobile.R;
 import br.edu.uemg.ideariomobile.dao.IdeaDao;
@@ -42,6 +54,20 @@ public class IdeaDetailActivity extends AppCompatActivity {
     private TextView txtCompletedNotice;
     private MaterialButton btnEdit;
     private MaterialButton btnArchive;
+
+    // Seção de Foto
+    private MaterialCardView cardDetailPhoto;
+    private ImageView imgDetailPhoto;
+    private TextView txtPhotoMissing;
+
+    // Seção de Vídeo
+    private MaterialCardView cardDetailVideo;
+    private FrameLayout containerDetailVideo;
+    private VideoView videoDetailPlayer;
+    private MaterialButton btnToggleVideo;
+    private TextView txtVideoMissing;
+    private boolean videoPrepared = false;
+    private String activeVideoPath = null;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -74,6 +100,36 @@ public class IdeaDetailActivity extends AppCompatActivity {
         btnEdit = findViewById(R.id.btnEditDetail);
         btnArchive = findViewById(R.id.btnArchiveDetail);
 
+        cardDetailPhoto = findViewById(R.id.cardDetailPhoto);
+        imgDetailPhoto = findViewById(R.id.imgDetailPhoto);
+        txtPhotoMissing = findViewById(R.id.txtPhotoMissing);
+
+        cardDetailVideo = findViewById(R.id.cardDetailVideo);
+        containerDetailVideo = findViewById(R.id.containerDetailVideo);
+        videoDetailPlayer = findViewById(R.id.videoDetailPlayer);
+        btnToggleVideo = findViewById(R.id.btnToggleVideo);
+        txtVideoMissing = findViewById(R.id.txtVideoMissing);
+
+        MediaController controller = new MediaController(this);
+        controller.setAnchorView(videoDetailPlayer);
+        videoDetailPlayer.setMediaController(controller);
+
+        videoDetailPlayer.setOnPreparedListener(mp -> {
+            videoPrepared = true;
+            // Exibe o primeiro quadro como prévia antes de reproduzir
+            videoDetailPlayer.seekTo(1);
+        });
+
+        videoDetailPlayer.setOnCompletionListener(mp ->
+                btnToggleVideo.setText("▶ Reproduzir vídeo")
+        );
+
+        videoDetailPlayer.setOnErrorListener((mp, what, extra) -> {
+            videoPrepared = false;
+            showVideoMissing("Não foi possível reproduzir este vídeo.");
+            return true;
+        });
+
         MaterialButton btnBack = findViewById(R.id.btnBackDetail);
         MaterialButton btnDelete = findViewById(R.id.btnDeleteDetail);
 
@@ -81,12 +137,31 @@ public class IdeaDetailActivity extends AppCompatActivity {
         btnEdit.setOnClickListener(v -> openEdit());
         btnArchive.setOnClickListener(v -> confirmArchive());
         btnDelete.setOnClickListener(v -> confirmDelete());
+        btnToggleVideo.setOnClickListener(v -> toggleVideoPlayback());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         loadIdea();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (videoDetailPlayer != null && videoDetailPlayer.isPlaying()) {
+            videoDetailPlayer.pause();
+            btnToggleVideo.setText("▶ Reproduzir vídeo");
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (videoDetailPlayer != null) {
+            videoDetailPlayer.stopPlayback();
+            videoPrepared = false;
+        }
     }
 
     private void loadIdea() {
@@ -119,6 +194,150 @@ public class IdeaDetailActivity extends AppCompatActivity {
         }
 
         btnArchive.setVisibility(currentIdea.isArchived() ? View.GONE : View.VISIBLE);
+
+        bindPhotoSection();
+        bindVideoSection();
+    }
+
+    private void bindPhotoSection() {
+        if (!currentIdea.hasPhoto()) {
+            cardDetailPhoto.setVisibility(View.GONE);
+            imgDetailPhoto.setImageDrawable(null);
+            return;
+        }
+
+        cardDetailPhoto.setVisibility(View.VISIBLE);
+        File photoFile = new File(currentIdea.getPhotoPath());
+        if (!photoFile.exists() || photoFile.length() == 0) {
+            showPhotoMissing("⚠️ O arquivo desta foto não foi encontrado no aparelho.");
+            return;
+        }
+
+        Bitmap bitmap = decodePhotoWithOrientation(photoFile.getAbsolutePath(), 1080, 1080);
+        if (bitmap == null) {
+            showPhotoMissing("⚠️ Não foi possível carregar a imagem desta foto.");
+            return;
+        }
+
+        imgDetailPhoto.setImageBitmap(bitmap);
+        imgDetailPhoto.setVisibility(View.VISIBLE);
+        txtPhotoMissing.setVisibility(View.GONE);
+    }
+
+    private void showPhotoMissing(String message) {
+        imgDetailPhoto.setVisibility(View.GONE);
+        imgDetailPhoto.setImageDrawable(null);
+        txtPhotoMissing.setText(message);
+        txtPhotoMissing.setVisibility(View.VISIBLE);
+        ViewCompat.setBackgroundTintList(
+                txtPhotoMissing,
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.badge_amber_bg))
+        );
+    }
+
+    private void bindVideoSection() {
+        videoDetailPlayer.stopPlayback();
+        videoPrepared = false;
+        activeVideoPath = null;
+        btnToggleVideo.setText("▶ Reproduzir vídeo");
+
+        if (!currentIdea.hasVideo()) {
+            cardDetailVideo.setVisibility(View.GONE);
+            return;
+        }
+
+        cardDetailVideo.setVisibility(View.VISIBLE);
+        File videoFile = new File(currentIdea.getVideoPath());
+        if (!videoFile.exists() || videoFile.length() == 0) {
+            showVideoMissing("⚠️ O arquivo deste vídeo não foi encontrado no aparelho.");
+            return;
+        }
+
+        activeVideoPath = videoFile.getAbsolutePath();
+        containerDetailVideo.setVisibility(View.VISIBLE);
+        btnToggleVideo.setVisibility(View.VISIBLE);
+        txtVideoMissing.setVisibility(View.GONE);
+        videoDetailPlayer.setVideoPath(activeVideoPath);
+    }
+
+    private void showVideoMissing(String message) {
+        containerDetailVideo.setVisibility(View.GONE);
+        btnToggleVideo.setVisibility(View.GONE);
+        txtVideoMissing.setText(message);
+        txtVideoMissing.setVisibility(View.VISIBLE);
+        ViewCompat.setBackgroundTintList(
+                txtVideoMissing,
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.badge_amber_bg))
+        );
+    }
+
+    private void toggleVideoPlayback() {
+        if (activeVideoPath == null) {
+            return;
+        }
+        if (videoDetailPlayer.isPlaying()) {
+            videoDetailPlayer.pause();
+            btnToggleVideo.setText("▶ Reproduzir vídeo");
+        } else {
+            if (!videoPrepared) {
+                videoDetailPlayer.setVideoPath(activeVideoPath);
+            }
+            videoDetailPlayer.start();
+            btnToggleVideo.setText("⏸ Pausar vídeo");
+        }
+    }
+
+    private Bitmap decodePhotoWithOrientation(String path, int reqWidth, int reqHeight) {
+        try {
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, options);
+            if (options.outWidth <= 0 || options.outHeight <= 0) {
+                return null;
+            }
+
+            int inSampleSize = 1;
+            while ((options.outHeight / inSampleSize) > reqHeight
+                    || (options.outWidth / inSampleSize) > reqWidth) {
+                inSampleSize *= 2;
+            }
+
+            options.inJustDecodeBounds = false;
+            options.inSampleSize = inSampleSize;
+            Bitmap bitmap = BitmapFactory.decodeFile(path, options);
+            if (bitmap == null) {
+                return null;
+            }
+
+            ExifInterface exif = new ExifInterface(path);
+            int orientation = exif.getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+            );
+            int degrees = 0;
+            if (orientation == ExifInterface.ORIENTATION_ROTATE_90) {
+                degrees = 90;
+            } else if (orientation == ExifInterface.ORIENTATION_ROTATE_180) {
+                degrees = 180;
+            } else if (orientation == ExifInterface.ORIENTATION_ROTATE_270) {
+                degrees = 270;
+            }
+
+            if (degrees != 0) {
+                Matrix matrix = new Matrix();
+                matrix.postRotate(degrees);
+                Bitmap rotated = Bitmap.createBitmap(
+                        bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true
+                );
+                if (rotated != bitmap) {
+                    bitmap.recycle();
+                }
+                return rotated;
+            }
+            return bitmap;
+        } catch (IOException | OutOfMemoryError e) {
+            return null;
+        }
     }
 
     private void openEdit() {

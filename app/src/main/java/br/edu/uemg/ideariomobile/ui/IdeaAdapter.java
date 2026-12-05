@@ -1,6 +1,7 @@
 package br.edu.uemg.ideariomobile.ui;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +11,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import br.edu.uemg.ideariomobile.R;
@@ -45,13 +47,19 @@ public class IdeaAdapter extends ArrayAdapter<IdeaModel> {
         txtTitle.setText(idea.getTitle());
         txtDescription.setText(idea.getDescription());
 
-        StringBuilder icons = new StringBuilder();
-        if (idea.hasPhoto()) icons.append("📷");
-        if (idea.hasVideo()) icons.append("🎥");
-        if (idea.hasAudio()) icons.append("🎙️");
-        if (idea.hasSketch()) icons.append("🎨");
-        if (idea.hasLocation()) icons.append("📍");
-        txtMediaIcons.setText(icons.toString());
+        List<String> icons = new ArrayList<>();
+        if (idea.hasPhoto()) icons.add("📷");
+        if (idea.hasVideo()) icons.add("🎥");
+        if (idea.hasAudio()) icons.add("🎙️");
+        if (idea.hasSketch()) icons.add("🎨");
+        if (idea.hasLocation()) icons.add("📍");
+
+        if (icons.isEmpty()) {
+            txtMediaIcons.setVisibility(View.GONE);
+        } else {
+            txtMediaIcons.setVisibility(View.VISIBLE);
+            txtMediaIcons.setText(TextUtils.join("  ", icons));
+        }
 
         BadgeStyleHelper.applyCategory(getContext(), txtCategory, idea.getCategoryName());
         BadgeStyleHelper.applyPriority(getContext(), txtPriority, idea.getPriority());

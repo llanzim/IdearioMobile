@@ -58,6 +58,10 @@
             android:name=".ui.IdeaListActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.MediaGalleryActivity"
+            android:exported="false" />
+
         <!-- FileProvider seguro para compartilhar fotos e vídeos com a câmera (content://) -->
         <provider
             android:name="androidx.core.content.FileProvider"

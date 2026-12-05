@@ -99,12 +99,12 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
 |---|---|---|---|---|:-:|:-:|---|
-| `CT-E4.01` | RN08 | Negar permissão `CAMERA` ao tocar em Tirar Foto / Gravar Vídeo | Exibe `Toast` explicativo; app continua funcionando normalmente | `ENV-01` | ⬜ | — | |
-| `CT-E4.02` | RF10 | Conceder `CAMERA`, tirar foto e salvar ideia | Arquivo `PHOTO_*.jpg` salvo em `media/`; miniatura exibida no Formulário e nos Detalhes | `ENV-01` | ⬜ | — | |
-| `CT-E4.03` | RF11 | Gravar vídeo curto (5–10s), salvar ideia e reproduzir nos Detalhes | Arquivo `VIDEO_*.mp4` salvo em `media/`; `VideoView` reproduz com controles | `ENV-01` | ⬜ | — | |
-| `CT-E4.04` | RN06 | Abrir câmera (foto ou vídeo) e pressionar **Voltar/Cancelar** sem gravar | Arquivo vazio (`length == 0`) descartado e não aparece na galeria | `ENV-01` | ⬜ | — | |
-| `CT-E4.05` | RF12 | Abrir `MediaGalleryActivity` e selecionar foto/vídeo anterior | Lista mídias válidas (mais recentes primeiro) e vincula o item escolhido à ideia | `ENV-01` | ⬜ | — | |
-| `CT-E4.06` | RNF04, RNF06 | Remover arquivo `.jpg`/`.mp4` e abrir Detalhes da ideia | App detecta arquivo ausente e exibe aviso suave sem crash | `ENV-01` | ⬜ | — | |
+| `CT-E4.01` | RN08 | Negar permissão `CAMERA` ao tocar em Tirar Foto / Gravar Vídeo | Exibe `Toast` explicativo; app continua funcionando normalmente | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E4.02` | RF10 | Conceder `CAMERA`, tirar foto e salvar ideia | Arquivo `PHOTO_*.jpg` salvo em `media/`; miniatura exibida no Formulário e nos Detalhes | `ENV-01` | ✅ | 05/12/2026 | Revalidado após BUG-01 e BUG-02 |
+| `CT-E4.03` | RF11 | Gravar vídeo curto (5–10s), salvar ideia e reproduzir nos Detalhes | Arquivo `VIDEO_*.mp4` salvo em `media/`; `VideoView` reproduz com controles | `ENV-01` | ✅ | 05/12/2026 | Revalidado após BUG-01 |
+| `CT-E4.04` | RN06 | Abrir câmera (foto ou vídeo) e pressionar **Voltar/Cancelar** sem gravar | Arquivo vazio (`length == 0`) descartado e não aparece na galeria | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E4.05` | RF12 | Abrir `MediaGalleryActivity` e selecionar foto/vídeo anterior | Lista mídias válidas (mais recentes primeiro) e vincula o item escolhido à ideia | `ENV-01` | ✅ | 05/12/2026 | Evoluído com miniaturas reais de foto/vídeo |
+| `CT-E4.06` | RNF04, RNF06 | Remover arquivo `.jpg`/`.mp4` e abrir Detalhes da ideia | App detecta arquivo ausente e exibe aviso suave sem crash | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra via Device Explorer |
 
 ---
 
@@ -179,16 +179,17 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 
 | ID Bug | Etapa / Caso | Descrição do Defeito | Causa Raiz | Correção Aplicada | Commit / Data | Revalidado? |
 |---|---|---|---|---|---|:-:|
-| `BUG-01` | *(exemplo)* | *(descrever falha observada)* | *(causa técnica)* | *(o que foi alterado)* | *(hash / data)* | ⬜ |
+| `BUG-01` | Etapa 4 / `CT-E4.02`, `CT-E4.03` | Ao rotacionar a tela durante o preenchimento do formulário (`IdeaFormActivity`), a foto e o vídeo recém-capturados sumiam antes de salvar | Recriação da `Activity` sem persistência dos caminhos de mídia em `Bundle` | Implementado `onSaveInstanceState` e restauração de `currentPhotoPath`, `currentVideoPath` e caminhos pendentes no `onCreate` | Etapa 4 (`05/12/2026`) | ✅ |
+| `BUG-02` | Etapa 4 / `CT-E4.02` | Prévia da foto no formulário aparecia rotacionada em 90° no Galaxy S24 Ultra | `BitmapFactory.decodeFile` não aplicava a tag de orientação EXIF da câmera | Adicionada leitura de `ExifInterface.TAG_ORIENTATION` e rotação automática em `MediaFileHelper.decodeSampledBitmap` | Etapa 4 (`05/12/2026`) | ✅ |
 
 ---
 
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
 - **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
-- **Total de Casos por Etapa (CT-E1 a CT-E8):** `18 / 47` aprovados *(Etapas 1, 2 e 3 concluídas ✅)*
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `24 / 47` aprovados *(Etapas 1, 2, 3 e 4 concluídas ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
-- **Bugs abertos:** `0`
+- **Bugs abertos:** `0` *(2 encontrados e corrigidos na Etapa 4)*
 - **Status final da Release `v1.0.0`:** ⬜ Em preparação
 
 > [!NOTE]
