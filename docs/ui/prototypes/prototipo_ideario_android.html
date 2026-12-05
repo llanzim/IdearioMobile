@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protótipo Interativo v2 — Ideário Mobile (Sistema Nebulosa)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --primary: #7c3aed;
+      --primary-foreground: #ffffff;
+    }
+    .nebula-grad {
+      background: linear-gradient(125deg, #06B6D4 0%, #7C3AED 55%, #EC4899 100%);
+    }
+    .nebula-grad-dark-cta {
+      background: linear-gradient(125deg, #22D3EE 0%, #8B5CF6 60%, #EC4899 100%);
+    }
+    .phone-frame {
+      width: 368px;
+      max-width: 100%;
+      height: 760px;
+      border-radius: 38px;
+      box-shadow: 0 24px 60px rgba(7, 11, 20, 0.45), 0 0 0 10px #1e293b, 0 0 0 12px #334155;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    @keyframes shakePhone {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-9px) rotate(-2.5deg); }
+      40% { transform: translateX(9px) rotate(2.5deg); }
+      60% { transform: translateX(-6px) rotate(-1.5deg); }
+      80% { transform: translateX(6px) rotate(1.5deg); }
+    }
+    .shaking {
+      animation: shakePhone 0.45s ease-in-out;
+    }
+    @keyframes slideDownNotif {
+      from { transform: translateY(-115%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .notif-enter {
+      animation: slideDownNotif 0.28s ease-out forwards;
+    }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.4);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Cabeçalho do protótipo -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Mini Logo Cristal Branco -->
+          <svg viewBox="0 0 96 96" class="w-11 h-11 rounded-xl shadow border border-slate-200 shrink-0">
+            <defs>
+              <linearGradient id="hdrLogo" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#06B6D4"/>
+                <stop offset="50%" stop-color="#7C3AED"/>
+                <stop offset="100%" stop-color="#EC4899"/>
+              </linearGradient>
+            </defs>
+            <rect width="96" height="96" rx="22" fill="#F8FAFF"/>
+            <path d="M48 15v5M26 24l3.5 3.5M70 24l-3.5 3.5" stroke="url(#hdrLogo)" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M48 26c-11 0-19 8.5-19 18.5 0 6.8 3.8 12.2 9.5 15.6V66h19v-5.9c5.7-3.4 9.5-8.8 9.5-15.6C67 34.5 59 26 48 26z" fill="url(#hdrLogo)" fill-opacity="0.1" stroke="url(#hdrLogo)" stroke-width="4.4" stroke-linejoin="round"/>
+            <path d="M48 65V45" stroke="url(#hdrLogo)" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M48 53c-7-1-9.5-6-8.5-9.5 5 0 8.5 3.5 8.5 9.5z" fill="#06B6D4"/>
+            <path d="M48 53c7-1 9.5-6 8.5-9.5-5 0-8.5 3.5-8.5 9.5z" fill="#EC4899"/>
+            <circle cx="48" cy="37" r="4" fill="#7C3AED"/>
+            <path d="M39 73h18M42 79h12" stroke="url(#hdrLogo)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h1 class="text-lg font-extrabold text-[var(--foreground)] m-0">Ideário Mobile — Protótipo v2 (Sistema Nebulosa)</h1>
+            <p class="text-xs text-[var(--muted-foreground)] m-0">
+              Logo Cristal Branco · Modo Claro/Escuro · Ideia Instantânea (Giroscópio) · Foto + Vídeo · Voz · Canvas · GPS/Mapa · Notificação
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="extThemeBtn" onclick="togglePhoneTheme()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 active:scale-95 transition cursor-pointer">
+            ☀️ Alternar Claro/Escuro
+          </button>
+          <button onclick="simularGiroscopio()" class="px-3 py-2 rounded-xl text-xs font-semibold text-white nebula-grad hover:opacity-90 active:scale-95 transition cursor-pointer shadow-sm">
+            🧭 Giroscópio (Ideia Instantânea)
+          </button>
+          <button onclick="dispararNotificacao()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 active:scale-95 transition cursor-pointer">
+            🔔 Simular Notificação
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de atalhos de tela -->
+      <div class="flex gap-2 overflow-x-auto pb-1" id="screenTabs"></div>
+    </header>
+
+    <!-- Conteúdo principal -->
+    <div class="grid grid-cols-1 lg:grid-cols-[388px_1fr] gap-6 items-start">
+      <!-- Smartphone Mockup -->
+      <div class="flex justify-center">
+        <div id="phoneFrame" class="phone-frame">
+          <!-- Barra de status Android -->
+          <div id="statusBar" class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-xs font-medium select-none shrink-0">
+            <span>11:32</span>
+            <div class="w-16 h-3.5 bg-slate-500/30 rounded-full"></div>
+            <div class="flex items-center gap-1.5">
+              <span>5G</span>
+              <span>▲</span>
+              <span>96%</span>
+            </div>
+          </div>
+
+          <!-- Banner de Notificação Android -->
+          <div id="androidNotif" class="hidden absolute top-10 left-3 right-3 z-50 notif-enter">
+            <div onclick="abrirIdeiaNotificacao()" id="notifCard" class="rounded-2xl shadow-2xl p-3 cursor-pointer border transition">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold flex items-center gap-1.5" style="color:#8B5CF6;">💡 Ideário · Lembrete</span>
+                <span class="opacity-70">agora</span>
+              </div>
+              <div id="notifTitle" class="text-xs font-bold"></div>
+              <div id="notifBody" class="text-xs opacity-75 line-clamp-2 mt-0.5"></div>
+              <div class="text-xs font-bold mt-1.5" style="color:#06B6D4;">Toque para abrir a ideia (PendingIntent) →</div>
+            </div>
+          </div>
+
+          <!-- Toast Android -->
+          <div id="androidToast" class="hidden absolute bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white border border-white/15 text-xs px-4 py-2 rounded-full shadow-xl whitespace-nowrap"></div>
+
+          <!-- Modal Interno (AlertDialog) -->
+          <div id="phoneModal" class="hidden absolute inset-0 z-40 bg-black/60 flex items-center justify-center p-5">
+            <div id="modalCard" class="rounded-2xl shadow-2xl w-full p-4 space-y-3 border">
+              <div id="modalTitle" class="text-sm font-bold"></div>
+              <div id="modalBody" class="text-xs leading-relaxed opacity-85"></div>
+              <div id="modalActions" class="flex justify-end gap-2 pt-1"></div>
+            </div>
+          </div>
+
+          <!-- Activity atual -->
+          <div id="phoneScreen" class="flex-1 overflow-y-auto phone-scroll relative"></div>
+
+          <!-- Bottom Navigation -->
+          <nav id="bottomNav" class="px-2 py-1.5 grid grid-cols-3 shrink-0 border-t"></nav>
+        </div>
+      </div>
+
+      <!-- Painel lateral de especificação técnica -->
+      <aside class="space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Tela atual no protótipo</div>
+              <h2 id="specTitle" class="text-base font-bold text-[var(--foreground)] mt-0.5 m-0"></h2>
+            </div>
+            <span id="specActivity" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]"></span>
+          </div>
+
+          <p id="specDesc" class="text-xs text-[var(--muted-foreground)] leading-relaxed m-0"></p>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Recursos técnicos, segurança e erros nesta tela</div>
+            <div id="specTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--foreground)]">Teste agora no protótipo</div>
+            <ul id="specTry" class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 m-0"></ul>
+          </div>
+        </div>
+
+        <!-- Cobertura completa v1.3 -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-[var(--foreground)] m-0">Novidades incorporadas nesta versão v2</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-semibold text-[var(--foreground)]">🌓 Nebulosa Claro + Escuro</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">Alternância instantânea (values/ + values-night/) + Logo Cristal Branco</div>
+            </div>
+            <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-semibold text-[var(--foreground)]">🧭 Ideia Instantânea (Giroscópio)</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">Girar/agitar abre imediatamente o cadastro rápido de nova ideia</div>
+            </div>
+            <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-semibold text-[var(--foreground)]">📷 Foto + 🎥 Vídeo (Câmera)</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">Captura e player de vídeo .mp4 além da foto .jpg via FileProvider</div>
+            </div>
+            <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+              <div class="font-semibold text-[var(--foreground)]">🛡️ Segurança & Tratamento de Erros</div>
+              <div class="text-[var(--muted-foreground)] mt-0.5">SQLite parametrizado, FileProvider privado, HTTPS e fallbacks seguros</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIAS = [
+      { id: 1, nome: 'Negócios' },
+      { id: 2, nome: 'Tecnologia' },
+      { id: 3, nome: 'Estudos' },
+      { id: 4, nome: 'Criatividade' },
+      { id: 5, nome: 'Pessoal' },
+      { id: 6, nome: 'Finanças' },
+      { id: 7, nome: 'Saúde e Bem-estar' },
+      { id: 8, nome: 'Viagens e Lazer' },
+      { id: 9, nome: 'Social' },
+      { id: 10, nome: 'Outros' }
+    ];
+
+    const THEMES = {
+      dark: {
+        label: 'Modo Escuro (Nebulosa Neon)',
+        bgScreen: '#070B14',
+        bgSurface: '#11192C',
+        bgTopbar: '#0C1324',
+        border: '#233354',
+        textPrimary: '#F8FAFC',
+        textSecondary: '#94A3B8',
+        cyan: '#22D3EE',
+        violet: '#A78BFA',
+        pink: '#F472B6',
+        success: '#34D399',
+        inputBg: '#0C1324',
+        bannerBg: 'linear-gradient(90deg, #082F49, #1E1B4B, #4A044E)',
+        bannerBorder: '#3B2F63',
+        bannerText: '#E2E8F0',
+        activeTabBg: '#17223B',
+        activeTabText: '#22D3EE',
+        ctaStyle: 'background:linear-gradient(125deg,#22D3EE,#8B5CF6); color:#070B14;',
+        badgeCat: 'background:#083344; color:#67E8F9;',
+        badgePrio: {
+          Alta: 'background:#500724; color:#F9A8D4;',
+          Media: 'background:#451A03; color:#FCD34D;',
+          Baixa: 'background:#022C22; color:#6EE7B7;'
+        },
+        badgeStatus: {
+          Ideia: 'background:#083344; color:#67E8F9;',
+          Desenvolvendo: 'background:#2E1065; color:#DDD6FE;',
+          Concluida: 'background:#022C22; color:#6EE7B7;',
+          Arquivada: 'background:#1E293B; color:#CBD5E1;'
+        }
+      },
+      light: {
+        label: 'Modo Claro (Nebulosa Cristal)',
+        bgScreen: '#F4F7FE',
+        bgSurface: '#FFFFFF',
+        bgTopbar: '#FFFFFF',
+        border: '#D8E2F3',
+        textPrimary: '#0B1224',
+        textSecondary: '#52607A',
+        cyan: '#0891B2',
+        violet: '#7C3AED',
+        pink: '#DB2777',
+        success: '#059669',
+        inputBg: '#F8FAFF',
+        bannerBg: 'linear-gradient(90deg, #ECFEFF, #F5F3FF, #FDF2F8)',
+        bannerBorder: '#DDD6FE',
+        bannerText: '#312E81',
+        activeTabBg: '#F5F3FF',
+        activeTabText: '#7C3AED',
+        ctaStyle: 'background:linear-gradient(125deg,#06B6D4,#7C3AED,#EC4899); color:#FFFFFF;',
+        badgeCat: 'background:#CFFAFE; color:#0E7490;',
+        badgePrio: {
+          Alta: 'background:#FCE7F3; color:#BE185D;',
+          Media: 'background:#FEF3C7; color:#B45309;',
+          Baixa: 'background:#D1FAE5; color:#065F46;'
+        },
+        badgeStatus: {
+          Ideia: 'background:#CFFAFE; color:#0E7490;',
+          Desenvolvendo: 'background:#EDE9FE; color:#6D28D9;',
+          Concluida: 'background:#D1FAE5; color:#065F46;',
+          Arquivada: 'background:#E2E8F0; color:#475569;'
+        }
+      }
+    };
+
+    let state = {
+      theme: 'dark', // 'dark' | 'light'
+      screen: 'dashboard',
+      selectedId: 1,
+      editingId: null,
+      instantMode: false,
+      notifIdeaId: 1,
+      busca: '',
+      filtroCategoria: '',
+      filtroStatus: '',
+      filtroPrioridade: '',
+      audioPlaying: false,
+      audioProgress: 0,
+      audioTimer: null,
+      videoPlaying: false,
+      videoProgress: 0,
+      videoTimer: null,
+      recording: false,
+      recordSeconds: 0,
+      recordTimer: null,
+      selectedPinId: 1,
+      draft: {
+        titulo: '',
+        descricao: '',
+        prioridade: 'Alta',
+        status: 'Ideia',
+        categoriaId: 2,
+        temFoto: false,
+        temVideo: false,
+        videoDuracao: '',
+        temAudio: false,
+        audioDuracao: '',
+        rascunhoDataUrl: null,
+        localNome: '',
+        lat: null,
+        lng: null
+      },
+      ideias: [
+        {
+          id: 1,
+          titulo: 'App de Carona Universitária',
+          descricao: 'Conectar alunos da UEMG Passos que fazem trajetos parecidos de bairros próximos, dividindo custos de combustível com avaliação entre passageiros.',
+          prioridade: 'Alta',
+          status: 'Desenvolvendo',
+          categoriaId: 2,
+          dataCriacao: '03/12/2026 19:40',
+          temFoto: true,
+          fotoLabel: 'FOTO_20261203_194012.jpg',
+          temVideo: true,
+          videoLabel: 'VIDEO_20261203_194210.mp4',
+          videoDuracao: '0:14',
+          temAudio: true,
+          audioDuracao: '0:18',
+          rascunhoDataUrl: 'sample',
+          localNome: 'UEMG — Campus Passos, MG',
+          lat: -20.7188,
+          lng: -46.6097,
+          mapX: 52,
+          mapY: 42
+        },
+        {
+          id: 2,
+          titulo: 'Clube de Troca de Livros Técnicos',
+          descricao: 'Plataforma simples para estudantes emprestarem livros de Java, Banco de Dados e Engenharia de Software durante o semestre.',
+          prioridade: 'Media',
+          status: 'Ideia',
+          categoriaId: 3,
+          dataCriacao: '02/12/2026 14:15',
+          temFoto: false,
+          temVideo: false,
+          temAudio: true,
+          audioDuracao: '0:12',
+          rascunhoDataUrl: null,
+          localNome: 'Biblioteca Central — Centro, Passos',
+          lat: -20.7205,
+          lng: -46.6132,
+          mapX: 34,
+          mapY: 56
+        },
+        {
+          id: 3,
+          titulo: 'Guia de Trilhas na Serra da Canastra',
+          descricao: 'Roteiro offline com fotos, vídeos curtos dos mirantes, grau de dificuldade e alerta de clima para passeios de fim de semana.',
+          prioridade: 'Alta',
+          status: 'Ideia',
+          categoriaId: 8,
+          dataCriacao: '01/12/2026 09:20',
+          temFoto: true,
+          fotoLabel: 'FOTO_20261201_092044.jpg',
+          temVideo: true,
+          videoLabel: 'VIDEO_20261201_092501.mp4',
+          videoDuracao: '0:22',
+          temAudio: false,
+          rascunhoDataUrl: null,
+          localNome: 'Praça da Matriz — Passos, MG',
+          lat: -20.7162,
+          lng: -46.6061,
+          mapX: 68,
+          mapY: 30
+        },
+        {
+          id: 4,
+          titulo: 'Controle de Gastos com Café',
+          descricao: 'Micro-app para registrar gastos diários rápidos e mostrar quanto sobraria no fim do ano.',
+          prioridade: 'Baixa',
+          status: 'Concluida',
+          categoriaId: 6,
+          dataCriacao: '25/11/2026 16:05',
+          temFoto: false,
+          temVideo: false,
+          temAudio: false,
+          rascunhoDataUrl: null,
+          localNome: 'Av. da Moda — Passos, MG',
+          lat: -20.7230,
+          lng: -46.6050,
+          mapX: 73,
+          mapY: 66
+        },
+        {
+          id: 5,
+          titulo: 'Podcast sobre Carreira em TI no Interior',
+          descricao: 'Entrevistas curtas com ex-alunos que trabalham remoto ou abriram empresas de tecnologia na região.',
+          prioridade: 'Media',
+          status: 'Arquivada',
+          categoriaId: 1,
+          dataCriacao: '18/11/2026 21:10',
+          temFoto: false,
+          temVideo: false,
+          temAudio: true,
+          audioDuracao: '0:24',
+          rascunhoDataUrl: null,
+          localNome: '',
+          lat: null,
+          lng: null,
+          mapX: null,
+          mapY: null
+        }
+      ]
+    };
+
+    const SCREEN_SPECS = {
+      dashboard: {
+        title: 'Dashboard Inicial (Sistema Nebulosa)',
+        activity: 'MainActivity.java',
+        desc: 'Exibe a logo oficial Cristal Branco, alternância de tema Claro/Escuro (SharedPreferences), os 4 contadores do SQLite, banner do Giroscópio (Ideia Instantânea) e as últimas ideias cadastradas.',
+        tags: ['values/ + values-night/', 'SQLite parametrizado', 'Sensor.TYPE_GYROSCOPE (Ideia Instantânea)', 'onResume()', 'Try/Catch DAO'],
+        tryList: [
+          'Clique em "☀️ / 🌙" no topo do celular para alternar entre Nebulosa Cristal e Nebulosa Neon.',
+          'Clique em "🧭 Giroscópio (Ideia Instantânea)" para ver o gesto abrindo direto o cadastro rápido!',
+          'Toque em um card recente para ver foto, vídeo, voz, rascunho e GPS nos Detalhes.'
+        ]
+      },
+      lista: {
+        title: 'Minhas Ideias (Busca, Filtros e Ações)',
+        activity: 'ListaIdeiasActivity.java',
+        desc: 'Lista todas as ideias ativas com busca por título e filtros por Categoria, Status e Prioridade. Exibe ícones dos anexos (📷 foto, 🎥 vídeo, 🎙️ voz, 🎨 rascunho, 📍 GPS) e oculta arquivadas por padrão.',
+        tags: ['ListView + Adapter', 'Spinner (Filtros)', 'ContextMenu', 'AlertDialog', 'RN02: Concluída não edita'],
+        tryList: [
+          'Filtre por Status = "Arquivada" para revelar ideias arquivadas.',
+          'Observe que ideias Concluídas não exibem o botão Editar.',
+          'Teste Arquivar ou Excluir para ver o diálogo de confirmação.'
+        ]
+      },
+      detalhe: {
+        title: 'Detalhes da Ideia (Multimídia Completo)',
+        activity: 'DetalheIdeiaActivity.java',
+        desc: 'Exibe todos os campos da ideia + visualizador de foto, player de vídeo (.mp4), rascunho PNG, player de nota de voz (.m4a), localização GPS e botão para disparar notificação.',
+        tags: ['VideoView (.mp4)', 'BitmapFactory seguro', 'MediaPlayer (.m4a)', 'NotificationChannel + PendingIntent', 'Validação de arquivo existente'],
+        tryList: [
+          'Dê play no Vídeo (.mp4) e na Nota de Voz (.m4a) simulados.',
+          'Toque em "🔔 Lembrar" para ver a notificação Android no topo da tela.',
+          'Toque em "Ver mapa →" para localizar a ideia no Mapa de Ideias.'
+        ]
+      },
+      form: {
+        title: 'Nova / Editar Ideia + Painel Multimídia',
+        activity: 'FormIdeiaActivity.java',
+        desc: 'Formulário único (também aberto em modo "Ideia Instantânea" pelo giroscópio) com validação rigorosa, sanitização trim() e 5 capturas nativas: Foto, Vídeo, Voz, Rascunho e GPS.',
+        tags: ['ACTION_IMAGE_CAPTURE', 'ACTION_VIDEO_CAPTURE', 'FileProvider privado', 'MediaRecorder', 'LocationManager + HTTPS Nominatim'],
+        tryList: [
+          'Teste os 5 botões de anexo: 📷 Foto, 🎥 Vídeo, 🎙️ Voz, 🎨 Rascunho e 📍 GPS.',
+          'Clique em "🎨 Desenhar" para abrir o Quadro de Rascunho real e anexar seu desenho!',
+          'Tente salvar sem título para ver a validação de erro, depois preencha e salve.'
+        ]
+      },
+      rascunho: {
+        title: 'Quadro de Rascunho Livre',
+        activity: 'RascunhoActivity.java + ViewCanvas',
+        desc: 'Evolução do SimplePaint com List<Linha> multi-cores (paleta Nebulosa), suavização Path.quadTo, limpeza segura e exportação em PNG no diretório privado do app.',
+        tags: ['View customizada', 'Canvas + Path.quadTo', 'MotionEvent', 'List<Linha>', 'Export PNG seguro'],
+        tryList: [
+          'Desenhe com o mouse ou dedo no quadro abaixo.',
+          'Alterne as cores da paleta Nebulosa (Ciano, Violeta, Rosa, Verde, Tinta).',
+          'Clique em "Salvar PNG" para anexar seu desenho ao formulário.'
+        ]
+      },
+      mapa: {
+        title: 'Mapa de Ideias (osmdroid)',
+        activity: 'MapaIdeiasActivity.java',
+        desc: 'Exibe todas as ideias com coordenadas GPS em mapa OpenStreetMap (osmdroid) usando HTTPS, com pinos interativos que abrem a ficha completa da ideia.',
+        tags: ['osmdroid MapView', 'HTTPS / INTERNET', 'LocationManager', 'Fallback offline', 'Markers clicáveis'],
+        tryList: [
+          'Toque nos pinos numerados para inspecionar qual ideia nasceu em cada ponto.',
+          'Alterne Claro/Escuro para ver o mapa se adaptar ao tema.'
+        ]
+      }
+    };
+
+    function T() { return THEMES[state.theme]; }
+    function getCatNome(id) {
+      const c = CATEGORIAS.find(x => x.id === Number(id));
+      return c ? c.nome : 'Outros';
+    }
+    function statusLabel(s) { return s === 'Concluida' ? 'Concluída' : s; }
+
+    function logoMiniSvg(sizeCls = 'w-8 h-8') {
+      return `
+        <svg viewBox="0 0 96 96" class="${sizeCls} rounded-xl shadow-sm border border-slate-200/80 shrink-0">
+          <defs>
+            <linearGradient id="lgPhone" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#06B6D4"/>
+              <stop offset="50%" stop-color="#7C3AED"/>
+              <stop offset="100%" stop-color="#EC4899"/>
+            </linearGradient>
+          </defs>
+          <rect width="96" height="96" rx="22" fill="#F8FAFF"/>
+          <path d="M48 15v5M26 24l3.5 3.5M70 24l-3.5 3.5" stroke="url(#lgPhone)" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M48 26c-11 0-19 8.5-19 18.5 0 6.8 3.8 12.2 9.5 15.6V66h19v-5.9c5.7-3.4 9.5-8.8 9.5-15.6C67 34.5 59 26 48 26z" fill="url(#lgPhone)" fill-opacity="0.1" stroke="url(#lgPhone)" stroke-width="4.4" stroke-linejoin="round"/>
+          <path d="M48 65V45" stroke="url(#lgPhone)" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M48 53c-7-1-9.5-6-8.5-9.5 5 0 8.5 3.5 8.5 9.5z" fill="#06B6D4"/>
+          <path d="M48 53c7-1 9.5-6 8.5-9.5-5 0-8.5 3.5-8.5 9.5z" fill="#EC4899"/>
+          <circle cx="48" cy="37" r="4" fill="#7C3AED"/>
+          <path d="M39 73h18M42 79h12" stroke="url(#lgPhone)" stroke-width="4" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('androidToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function openModal(title, bodyHtml, buttons) {
+      const t = T();
+      const card = document.getElementById('modalCard');
+      card.style.background = t.bgSurface;
+      card.style.borderColor = t.border;
+      card.style.color = t.textPrimary;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      const actions = document.getElementById('modalActions');
+      actions.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = b.cls;
+        if (b.style) btn.style = b.style;
+        btn.textContent = b.label;
+        btn.onclick = () => { closeModal(); if (b.onClick) b.onClick(); };
+        actions.appendChild(btn);
+      });
+      document.getElementById('phoneModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('phoneModal').classList.add('hidden');
+    }
+
+    function stopMedia() {
+      state.audioPlaying = false;
+      state.audioProgress = 0;
+      if (state.audioTimer) { clearInterval(state.audioTimer); state.audioTimer = null; }
+      state.videoPlaying = false;
+      state.videoProgress = 0;
+      if (state.videoTimer) { clearInterval(state.videoTimer); state.videoTimer = null; }
+    }
+
+    function togglePhoneTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      showToast(state.theme === 'dark' ? '🌙 Tema Nebulosa Neon (Escuro)' : '☀️ Tema Nebulosa Cristal (Claro)');
+      render();
+    }
+
+    function go(screen, opts = {}) {
+      stopMedia();
+      if (state.recording) toggleRecording();
+      state.screen = screen;
+      if (opts.id !== undefined) state.selectedId = opts.id;
+      if (opts.editingId !== undefined) state.editingId = opts.editingId;
+      if (opts.instantMode !== undefined) state.instantMode = opts.instantMode;
+      else if (screen !== 'form') state.instantMode = false;
+      render();
+    }
+
+    function iniciarNovaIdeia(instant = false) {
+      state.editingId = null;
+      state.instantMode = instant;
+      state.draft = {
+        titulo: '',
+        descricao: '',
+        prioridade: 'Alta',
+        status: 'Ideia',
+        categoriaId: 2,
+        temFoto: false,
+        temVideo: false,
+        videoDuracao: '',
+        temAudio: false,
+        audioDuracao: '',
+        rascunhoDataUrl: null,
+        localNome: '',
+        lat: null,
+        lng: null
+      };
+      go('form', { instantMode: instant });
+      if (instant) {
+        setTimeout(() => {
+          const inp = document.getElementById('fTitulo');
+          if (inp) inp.focus();
+        }, 80);
+      }
+    }
+
+    function iniciarEdicao(id) {
+      const ideia = state.ideias.find(i => i.id === id);
+      if (!ideia) return;
+      if (ideia.status === 'Concluida') {
+        showToast('⚠️ Ideias concluídas não podem ser editadas.');
+        return;
+      }
+      state.editingId = id;
+      state.instantMode = false;
+      state.draft = {
+        titulo: ideia.titulo,
+        descricao: ideia.descricao,
+        prioridade: ideia.prioridade,
+        status: ideia.status,
+        categoriaId: ideia.categoriaId,
+        temFoto: !!ideia.temFoto,
+        temVideo: !!ideia.temVideo,
+        videoDuracao: ideia.videoDuracao || '',
+        temAudio: !!ideia.temAudio,
+        audioDuracao: ideia.audioDuracao || '',
+        rascunhoDataUrl: ideia.rascunhoDataUrl,
+        localNome: ideia.localNome || '',
+        lat: ideia.lat,
+        lng: ideia.lng
+      };
+      go('form', { editingId: id, instantMode: false });
+    }
+
+    function simularGiroscopio() {
+      const frame = document.getElementById('phoneFrame');
+      frame.classList.remove('shaking');
+      void frame.offsetWidth;
+      frame.classList.add('shaking');
+      setTimeout(() => {
+        showToast('🧭 Giroscópio detectado → Ideia Instantânea!');
+        iniciarNovaIdeia(true);
+      }, 360);
+    }
+
+    function confirmarArquivar(id) {
+      openModal(
+        'Arquivar ideia?',
+        'A ideia será movida para <strong>Arquivadas</strong> e ocultada da lista principal.',
+        [
+          { label: 'Cancelar', cls: 'px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border', style: `border-color:${T().border};` },
+          {
+            label: 'Arquivar',
+            cls: 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer',
+            style: 'background:#7C3AED;',
+            onClick: () => {
+              const ideia = state.ideias.find(i => i.id === id);
+              if (ideia) ideia.status = 'Arquivada';
+              showToast('📦 Ideia arquivada com sucesso!');
+              render();
+            }
+          }
+        ]
+      );
+    }
+
+    function confirmarExcluir(id) {
+      openModal(
+        'Excluir ideia?',
+        'Essa ação não poderá ser desfeita e removerá a ideia e anexos exclusivos.',
+        [
+          { label: 'Cancelar', cls: 'px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer border', style: `border-color:${T().border};` },
+          {
+            label: 'Excluir',
+            cls: 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer',
+            style: 'background:#DB2777;',
+            onClick: () => {
+              state.ideias = state.ideias.filter(i => i.id !== id);
+              showToast('🗑️ Ideia removida com sucesso.');
+              if (state.screen === 'detalhe') go('lista');
+              else render();
+            }
+          }
+        ]
+      );
+    }
+
+    function dispararNotificacao(ideaId) {
+      const alvo = state.ideias.find(i => i.id === ideaId) || state.ideias.find(i => i.status !== 'Arquivada') || state.ideias[0];
+      if (!alvo) return;
+      state.notifIdeaId = alvo.id;
+      const t = T();
+      const nc = document.getElementById('notifCard');
+      nc.style.background = t.bgSurface;
+      nc.style.borderColor = t.border;
+      nc.style.color = t.textPrimary;
+      document.getElementById('notifTitle').textContent = 'Lembrete: ' + alvo.titulo;
+      document.getElementById('notifBody').textContent = alvo.descricao;
+      const el = document.getElementById('androidNotif');
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 6000);
+      showToast('🔔 Notificação enviada (canal_lembretes)');
+    }
+
+    function abrirIdeiaNotificacao() {
+      document.getElementById('androidNotif').classList.add('hidden');
+      go('detalhe', { id: state.notifIdeaId });
+    }
+
+    function toggleAudio() {
+      if (state.audioPlaying) {
+        stopMedia();
+        render();
+        return;
+      }
+      stopMedia();
+      state.audioPlaying = true;
+      state.audioProgress = 0;
+      state.audioTimer = setInterval(() => {
+        state.audioProgress += 5;
+        const bar = document.getElementById('audioBar');
+        if (bar) bar.style.width = state.audioProgress + '%';
+        if (state.audioProgress >= 100) { stopMedia(); render(); }
+      }, 140);
+      render();
+    }
+
+    function toggleVideo() {
+      if (state.videoPlaying) {
+        stopMedia();
+        render();
+        return;
+      }
+      stopMedia();
+      state.videoPlaying = true;
+      state.videoProgress = 0;
+      state.videoTimer = setInterval(() => {
+        state.videoProgress += 4;
+        const bar = document.getElementById('videoBar');
+        if (bar) bar.style.width = state.videoProgress + '%';
+        if (state.videoProgress >= 100) { stopMedia(); render(); }
+      }, 150);
+      render();
+    }
+
+    function syncDraftFields() {
+      const t = document.getElementById('fTitulo');
+      const d = document.getElementById('fDesc');
+      const p = document.getElementById('fPrio');
+      const s = document.getElementById('fStatus');
+      const c = document.getElementById('fCat');
+      if (t) state.draft.titulo = t.value;
+      if (d) state.draft.descricao = d.value;
+      if (p) state.draft.prioridade = p.value;
+      if (s) state.draft.status = s.value;
+      if (c) state.draft.categoriaId = Number(c.value);
+    }
+
+    function simularCameraFoto() {
+      syncDraftFields();
+      state.draft.temFoto = true;
+      showToast('📷 Foto capturada (.jpg via FileProvider)!');
+      render();
+    }
+
+    function simularCameraVideo() {
+      syncDraftFields();
+      state.draft.temVideo = true;
+      state.draft.videoDuracao = '0:15';
+      showToast('🎥 Vídeo gravado (.mp4 via FileProvider)!');
+      render();
+    }
+
+    function toggleRecording() {
+      syncDraftFields();
+      if (!state.recording) {
+        state.recording = true;
+        state.recordSeconds = 0;
+        state.recordTimer = setInterval(() => {
+          state.recordSeconds++;
+          const el = document.getElementById('recLabel');
+          if (el) el.textContent = `Gravando 0:${String(state.recordSeconds).padStart(2, '0')}...`;
+        }, 1000);
+        render();
+      } else {
+        clearInterval(state.recordTimer);
+        state.recordTimer = null;
+        state.recording = false;
+        const seg = Math.max(3, state.recordSeconds);
+        state.draft.temAudio = true;
+        state.draft.audioDuracao = `0:${String(seg).padStart(2, '0')}`;
+        showToast('🎙️ Nota de voz salva (.m4a)!');
+        render();
+      }
+    }
+
+    function simularGps() {
+      syncDraftFields();
+      const locais = [
+        { nome: 'UEMG — Campus Passos, MG', lat: -20.7188, lng: -46.6097 },
+        { nome: 'Bairro Belo Horizonte — Passos, MG', lat: -20.7145, lng: -46.6150 },
+        { nome: 'Centro — Passos, MG', lat: -20.7201, lng: -46.6104 }
+      ];
+      const pick = locais[Math.floor(Math.random() * locais.length)];
+      state.draft.localNome = pick.nome;
+      state.draft.lat = pick.lat;
+      state.draft.lng = pick.lng;
+      showToast('📍 GPS capturado + endereço HTTPS!');
+      render();
+    }
+
+    function abrirRascunho() {
+      syncDraftFields();
+      go('rascunho');
+    }
+
+    function salvarFormulario() {
+      syncDraftFields();
+      if (!state.draft.titulo.trim()) { showToast('⚠️ Erro: Título é obrigatório.'); return; }
+      if (!state.draft.descricao.trim()) { showToast('⚠️ Erro: Descrição é obrigatória.'); return; }
+
+      if (state.editingId) {
+        const idx = state.ideias.findIndex(i => i.id === state.editingId);
+        if (idx >= 0) {
+          state.ideias[idx] = {
+            ...state.ideias[idx],
+            ...state.draft,
+            fotoLabel: state.draft.temFoto ? (state.ideias[idx].fotoLabel || 'FOTO_20261205_113500.jpg') : '',
+            videoLabel: state.draft.temVideo ? (state.ideias[idx].videoLabel || 'VIDEO_20261205_113515.mp4') : '',
+            mapX: state.draft.lat ? (state.ideias[idx].mapX || Math.floor(25 + Math.random() * 55)) : null,
+            mapY: state.draft.lat ? (state.ideias[idx].mapY || Math.floor(25 + Math.random() * 50)) : null
+          };
+        }
+        showToast('✅ Ideia atualizada no SQLite!');
+      } else {
+        const novoId = Math.max(0, ...state.ideias.map(i => i.id)) + 1;
+        state.ideias.unshift({
+          id: novoId,
+          ...state.draft,
+          dataCriacao: '05/12/2026 11:35',
+          fotoLabel: state.draft.temFoto ? 'FOTO_20261205_113500.jpg' : '',
+          videoLabel: state.draft.temVideo ? 'VIDEO_20261205_113515.mp4' : '',
+          mapX: state.draft.lat ? Math.floor(25 + Math.random() * 55) : null,
+          mapY: state.draft.lat ? Math.floor(25 + Math.random() * 50) : null
+        });
+        showToast('✅ Nova ideia salva no SQLite!');
+      }
+      state.instantMode = false;
+      go('lista');
+    }
+
+    // --- Canvas desenhável ---
+    let canvasColor = '#7C3AED';
+    let isDrawing = false;
+
+    function initCanvas() {
+      const canvas = document.getElementById('sketchCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (state.draft.rascunhoDataUrl && state.draft.rascunhoDataUrl !== 'sample') {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0);
+        img.src = state.draft.rascunhoDataUrl;
+      }
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (cx - rect.left) * (canvas.width / rect.width),
+          y: (cy - rect.top) * (canvas.height / rect.height)
+        };
+      };
+      const start = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.strokeStyle = canvasColor;
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+      };
+      const move = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => { isDrawing = false; };
+
+      canvas.onmousedown = start;
+      canvas.onmousemove = move;
+      canvas.onmouseup = end;
+      canvas.onmouseleave = end;
+      canvas.ontouchstart = start;
+      canvas.ontouchmove = move;
+      canvas.ontouchend = end;
+    }
+
+    function setBrushColor(c) {
+      canvasColor = c;
+      document.querySelectorAll('.color-dot').forEach(el => {
+        el.style.outline = el.dataset.color === c ? `2px solid ${T().cyan}` : 'none';
+        el.style.outlineOffset = '2px';
+      });
+    }
+
+    function clearCanvas() {
+      const canvas = document.getElementById('sketchCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      showToast('🧽 Quadro limpo.');
+    }
+
+    function saveCanvas() {
+      const canvas = document.getElementById('sketchCanvas');
+      if (canvas) state.draft.rascunhoDataUrl = canvas.toDataURL('image/png');
+      showToast('🎨 Rascunho salvo (.png)!');
+      go('form');
+    }
+
+    // --- Renderização das Telas ---
+    function renderDashboard() {
+      const t = T();
+      const total = state.ideias.length;
+      const dev = state.ideias.filter(i => i.status === 'Desenvolvendo').length;
+      const conc = state.ideias.filter(i => i.status === 'Concluida').length;
+      const alta = state.ideias.filter(i => i.prioridade === 'Alta').length;
+      const ultimas = state.ideias.slice(0, 4);
+
+      return `
+        <!-- Topbar Nebulosa -->
+        <div class="px-4 pt-2 pb-3.5 border-b flex items-center justify-between gap-2" style="background:${t.bgTopbar}; border-color:${t.border};">
+          <div class="flex items-center gap-2.5">
+            ${logoMiniSvg('w-9 h-9')}
+            <div>
+              <div class="text-base font-extrabold leading-tight" style="color:${t.textPrimary};">
+                Ideário<span style="color:${t.cyan};">.</span>
+              </div>
+              <div class="text-xs" style="color:${t.textSecondary};">Dê vida às suas ideias.</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="togglePhoneTheme()" title="Alternar tema" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer" style="background:${t.bgSurface}; border-color:${t.border}; color:${t.cyan};">
+              ${state.theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+            <button onclick="iniciarNovaIdeia(false)" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer shadow-sm" style="${t.ctaStyle}">
+              + Nova
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 space-y-3.5 pb-12">
+          <!-- Banner Ideia Instantânea (Giroscópio) -->
+          <div onclick="simularGiroscopio()" class="rounded-2xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 border cursor-pointer hover:opacity-90 transition" style="background:${t.bannerBg}; border-color:${t.bannerBorder}; color:${t.bannerText};">
+            <span>🧭 <strong>Ideia Instantânea:</strong> gire o celular para criar uma ideia na hora</span>
+            <span class="font-bold shrink-0" style="color:${t.cyan};">Testar</span>
+          </div>
+
+          <!-- 4 Cards KPI -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div onclick="state.filtroStatus=''; state.filtroPrioridade=''; go('lista')" class="rounded-2xl p-3 border cursor-pointer" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="text-xs font-medium" style="color:${t.textSecondary};">💡 Total de ideias</div>
+              <div class="text-2xl font-extrabold mt-0.5" style="color:${t.cyan};">${total}</div>
+            </div>
+            <div onclick="state.filtroStatus='Desenvolvendo'; go('lista')" class="rounded-2xl p-3 border cursor-pointer" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="text-xs font-medium" style="color:${t.textSecondary};">🛠️ Desenvolvendo</div>
+              <div class="text-2xl font-extrabold mt-0.5" style="color:${t.violet};">${dev}</div>
+            </div>
+            <div onclick="state.filtroStatus='Concluida'; go('lista')" class="rounded-2xl p-3 border cursor-pointer" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="text-xs font-medium" style="color:${t.textSecondary};">✅ Concluídas</div>
+              <div class="text-2xl font-extrabold mt-0.5" style="color:${t.success};">${conc}</div>
+            </div>
+            <div onclick="state.filtroPrioridade='Alta'; go('lista')" class="rounded-2xl p-3 border cursor-pointer" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="text-xs font-medium" style="color:${t.textSecondary};">🔥 Alta prioridade</div>
+              <div class="text-2xl font-extrabold mt-0.5" style="color:${t.pink};">${alta}</div>
+            </div>
+          </div>
+
+          <!-- Últimas ideias -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold m-0" style="color:${t.textPrimary};">Últimas ideias</h3>
+              <button onclick="state.filtroStatus=''; state.filtroPrioridade=''; go('lista')" class="text-xs font-bold cursor-pointer" style="color:${t.cyan};">Ver todas →</button>
+            </div>
+            ${ultimas.map(ideia => `
+              <div onclick="go('detalhe', {id:${ideia.id}})" class="rounded-2xl p-3.5 border cursor-pointer space-y-2 transition hover:opacity-95" style="background:${t.bgSurface}; border-color:${t.border};">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs font-bold" style="color:${t.textPrimary};">${ideia.titulo}</div>
+                  <div class="text-xs shrink-0">${ideia.temFoto?'📷':''}${ideia.temVideo?'🎥':''}${ideia.temAudio?'🎙️':''}${ideia.rascunhoDataUrl?'🎨':''}${ideia.lat?'📍':''}</div>
+                </div>
+                <p class="text-xs m-0 line-clamp-2" style="color:${t.textSecondary};">${ideia.descricao}</p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="${t.badgeCat}">${getCatNome(ideia.categoriaId)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="${t.badgeStatus[ideia.status]}">${statusLabel(ideia.status)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLista() {
+      const t = T();
+      const arq = state.ideias.filter(i => i.status === 'Arquivada').length;
+      const filtradas = state.ideias.filter(ideia => {
+        const mTxt = ideia.titulo.toLowerCase().includes(state.busca.toLowerCase());
+        const mCat = !state.filtroCategoria || ideia.categoriaId === Number(state.filtroCategoria);
+        const mPrio = !state.filtroPrioridade || ideia.prioridade === state.filtroPrioridade;
+        const mSt = state.filtroStatus ? ideia.status === state.filtroStatus : ideia.status !== 'Arquivada';
+        return mTxt && mCat && mPrio && mSt;
+      });
+
+      return `
+        <div class="px-4 pt-2 pb-3.5 border-b space-y-2.5" style="background:${t.bgTopbar}; border-color:${t.border};">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-base font-extrabold" style="color:${t.textPrimary};">Minhas Ideias</div>
+              <div class="text-xs" style="color:${t.textSecondary};">${filtradas.length} exibida(s)</div>
+            </div>
+            <button onclick="iniciarNovaIdeia(false)" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" style="${t.ctaStyle}">+ Nova</button>
+          </div>
+          <input type="text" value="${state.busca}" oninput="state.busca=this.value; render()" placeholder="🔍 Buscar ideia por título..." class="w-full px-3 py-2 rounded-xl border text-xs outline-none" style="background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};" />
+        </div>
+
+        <div class="p-3.5 space-y-3">
+          <div class="grid grid-cols-3 gap-1.5">
+            <select onchange="state.filtroCategoria=this.value; render()" class="rounded-xl px-2 py-1.5 text-xs border" style="background:${t.bgSurface}; border-color:${t.border}; color:${t.textPrimary};">
+              <option value="">Categoria</option>
+              ${CATEGORIAS.map(c => `<option value="${c.id}" ${Number(state.filtroCategoria)===c.id?'selected':''}>${c.nome}</option>`).join('')}
+            </select>
+            <select onchange="state.filtroStatus=this.value; render()" class="rounded-xl px-2 py-1.5 text-xs border" style="background:${t.bgSurface}; border-color:${t.border}; color:${t.textPrimary};">
+              <option value="">Ativas</option>
+              <option value="Ideia" ${state.filtroStatus==='Ideia'?'selected':''}>Ideia</option>
+              <option value="Desenvolvendo" ${state.filtroStatus==='Desenvolvendo'?'selected':''}>Desenvolvendo</option>
+              <option value="Concluida" ${state.filtroStatus==='Concluida'?'selected':''}>Concluída</option>
+              <option value="Arquivada" ${state.filtroStatus==='Arquivada'?'selected':''}>Arquivada</option>
+            </select>
+            <select onchange="state.filtroPrioridade=this.value; render()" class="rounded-xl px-2 py-1.5 text-xs border" style="background:${t.bgSurface}; border-color:${t.border}; color:${t.textPrimary};">
+              <option value="">Prioridade</option>
+              <option value="Alta" ${state.filtroPrioridade==='Alta'?'selected':''}>Alta</option>
+              <option value="Media" ${state.filtroPrioridade==='Media'?'selected':''}>Média</option>
+              <option value="Baixa" ${state.filtroPrioridade==='Baixa'?'selected':''}>Baixa</option>
+            </select>
+          </div>
+
+          ${filtradas.length === 0 ? `
+            <div class="rounded-2xl p-6 text-center border space-y-1" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="text-2xl">💭</div>
+              <div class="text-xs font-bold" style="color:${t.textPrimary};">Nenhuma ideia encontrada.</div>
+              <div class="text-xs" style="color:${t.textSecondary};">Ajuste os filtros ou gire o celular para criar uma!</div>
+            </div>
+          ` : filtradas.map(ideia => `
+            <div class="rounded-2xl p-3.5 border space-y-2.5" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div onclick="go('detalhe', {id:${ideia.id}})" class="cursor-pointer space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs font-bold" style="color:${t.textPrimary};">${ideia.titulo}</div>
+                  <div class="text-xs shrink-0">${ideia.temFoto?'📷':''}${ideia.temVideo?'🎥':''}${ideia.temAudio?'🎙️':''}${ideia.rascunhoDataUrl?'🎨':''}${ideia.lat?'📍':''}</div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="${t.badgeCat}">${getCatNome(ideia.categoriaId)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="${t.badgePrio[ideia.prioridade]}">${ideia.prioridade}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="${t.badgeStatus[ideia.status]}">${statusLabel(ideia.status)}</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-1.5 pt-2 border-t" style="border-color:${t.border};">
+                <button onclick="go('detalhe', {id:${ideia.id}})" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer" style="${t.badgeCat}">👁️ Ver</button>
+                ${ideia.status !== 'Concluida' ? `<button onclick="iniciarEdicao(${ideia.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer" style="${t.badgePrio.Media}">✏️ Editar</button>` : ''}
+                ${ideia.status !== 'Arquivada' ? `<button onclick="confirmarArquivar(${ideia.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer" style="${t.badgeStatus.Arquivada}">📦</button>` : ''}
+                <button onclick="confirmarExcluir(${ideia.id})" class="px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer" style="${t.badgePrio.Alta}">🗑️</button>
+              </div>
+            </div>
+          `).join('')}
+
+          ${arq > 0 && state.filtroStatus !== 'Arquivada' ? `
+            <div onclick="state.filtroStatus='Arquivada'; render()" class="rounded-xl p-2.5 border text-xs flex items-center justify-between cursor-pointer" style="background:${t.bgSurface}; border-color:${t.border}; color:${t.textSecondary};">
+              <span>📦 ${arq} ideia(s) arquivada(s)</span>
+              <span class="font-bold" style="color:${t.cyan};">Visualizar →</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderDetalhe() {
+      const t = T();
+      const ideia = state.ideias.find(i => i.id === state.selectedId) || state.ideias[0];
+      if (!ideia) return `<div class="p-6 text-center text-xs" style="color:${t.textSecondary};">Nenhuma ideia encontrada.</div>`;
+
+      return `
+        <div class="px-4 pt-2 pb-3 border-b flex items-center justify-between" style="background:${t.bgTopbar}; border-color:${t.border};">
+          <button onclick="go('lista')" class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer" style="border-color:${t.border}; color:${t.textPrimary};">← Voltar</button>
+          <span class="text-xs font-bold" style="color:${t.textPrimary};">Detalhes</span>
+          <button onclick="dispararNotificacao(${ideia.id})" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer" style="${t.ctaStyle}">🔔 Lembrar</button>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <div class="rounded-2xl p-4 border space-y-2.5" style="background:${t.bgSurface}; border-color:${t.border};">
+            <h2 class="text-base font-extrabold m-0" style="color:${t.textPrimary};">${ideia.titulo}</h2>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="${t.badgeCat}">${getCatNome(ideia.categoriaId)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="${t.badgePrio[ideia.prioridade]}">Prioridade: ${ideia.prioridade}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="${t.badgeStatus[ideia.status]}">${statusLabel(ideia.status)}</span>
+            </div>
+            <p class="text-xs leading-relaxed m-0" style="color:${t.textSecondary};">${ideia.descricao}</p>
+            <div class="text-xs pt-2 border-t" style="border-color:${t.border}; color:${t.textSecondary};">🕒 Criada em: ${ideia.dataCriacao}</div>
+          </div>
+
+          ${ideia.temFoto ? `
+            <div class="rounded-2xl p-3 border space-y-2" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="flex items-center justify-between text-xs font-bold" style="color:${t.textPrimary};">
+                <span>📷 Foto anexada</span>
+                <span class="font-mono opacity-60">${ideia.fotoLabel || 'FOTO.jpg'}</span>
+              </div>
+              <div class="h-24 rounded-xl flex flex-col items-center justify-center border" style="background:${t.bannerBg}; border-color:${t.bannerBorder}; color:${t.bannerText};">
+                <span class="text-xl">📸</span>
+                <span class="text-xs font-medium mt-1">Foto capturada via Câmera (.jpg)</span>
+              </div>
+            </div>
+          ` : ''}
+
+          ${ideia.temVideo ? `
+            <div class="rounded-2xl p-3 border space-y-2" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="flex items-center justify-between text-xs font-bold" style="color:${t.textPrimary};">
+                <span>🎥 Vídeo anexado</span>
+                <span class="font-mono opacity-60">${ideia.videoDuracao || '0:15'} · .mp4</span>
+              </div>
+              <div class="rounded-xl p-3 border space-y-2" style="background:#070B14; border-color:#263759; color:#F8FAFC;">
+                <div class="h-16 flex items-center justify-center gap-2">
+                  <button onclick="toggleVideo()" class="w-10 h-10 rounded-full nebula-grad text-white text-sm font-bold flex items-center justify-center cursor-pointer shadow">
+                    ${state.videoPlaying ? '⏸' : '▶'}
+                  </button>
+                  <div class="text-xs text-slate-300">${state.videoPlaying ? 'Reproduzindo vídeo...' : 'Toque para reproduzir (VideoView)'}</div>
+                </div>
+                <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="videoBar" class="h-full nebula-grad transition-all" style="width:${state.videoProgress}%"></div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${ideia.rascunhoDataUrl ? `
+            <div class="rounded-2xl p-3 border space-y-2" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="text-xs font-bold" style="color:${t.textPrimary};">🎨 Rascunho (ViewCanvas PNG)</div>
+              ${ideia.rascunhoDataUrl === 'sample' ? `
+                <div class="h-24 rounded-xl bg-white border border-dashed border-violet-400 flex items-center justify-center p-2">
+                  <svg viewBox="0 0 260 80" class="w-full h-full">
+                    <rect x="10" y="12" width="60" height="54" rx="8" fill="none" stroke="#06B6D4" stroke-width="2.6"/>
+                    <path d="M72 40 L102 40" stroke="#EC4899" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <rect x="105" y="12" width="65" height="54" rx="8" fill="none" stroke="#7C3AED" stroke-width="2.6"/>
+                    <path d="M172 40 L198 40" stroke="#EC4899" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <circle cx="222" cy="39" r="22" fill="none" stroke="#10B981" stroke-width="2.6"/>
+                    <text x="20" y="43" font-size="12" fill="#0891B2">Tela 1</text>
+                    <text x="118" y="43" font-size="12" fill="#7C3AED">Mapa</text>
+                    <text x="209" y="43" font-size="12" fill="#059669">OK</text>
+                  </svg>
+                </div>
+              ` : `<img src="${ideia.rascunhoDataUrl}" class="w-full h-28 object-contain rounded-xl border bg-white" />`}
+            </div>
+          ` : ''}
+
+          ${ideia.temAudio ? `
+            <div class="rounded-2xl p-3 border space-y-2" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="flex items-center justify-between text-xs font-bold" style="color:${t.textPrimary};">
+                <span>🎙️ Nota de voz</span>
+                <span class="font-mono opacity-60">${ideia.audioDuracao || '0:15'} · .m4a</span>
+              </div>
+              <div class="flex items-center gap-2.5 rounded-xl p-2 border" style="background:${t.inputBg}; border-color:${t.border};">
+                <button onclick="toggleAudio()" class="w-8 h-8 rounded-full nebula-grad text-white text-xs font-bold flex items-center justify-center shrink-0 cursor-pointer">
+                  ${state.audioPlaying ? '⏸' : '▶'}
+                </button>
+                <div class="flex-1 h-2 bg-slate-500/25 rounded-full overflow-hidden">
+                  <div id="audioBar" class="h-full nebula-grad transition-all" style="width:${state.audioProgress}%"></div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          ${ideia.lat ? `
+            <div class="rounded-2xl p-3 border flex items-center justify-between gap-2" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div>
+                <div class="text-xs font-bold" style="color:${t.textPrimary};">📍 Onde surgiu</div>
+                <div class="text-xs mt-0.5" style="color:${t.textSecondary};">${ideia.localNome}</div>
+                <div class="text-xs font-mono opacity-60" style="color:${t.textSecondary};">${ideia.lat.toFixed(4)}, ${ideia.lng.toFixed(4)}</div>
+              </div>
+              <button onclick="state.selectedPinId=${ideia.id}; go('mapa')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold shrink-0 cursor-pointer" style="${t.badgeCat}">Ver mapa →</button>
+            </div>
+          ` : ''}
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            ${ideia.status !== 'Concluida' ? `
+              <button onclick="iniciarEdicao(${ideia.id})" class="flex-1 py-2.5 rounded-xl text-xs font-bold cursor-pointer" style="${t.badgePrio.Media}">✏️ Editar</button>
+            ` : `
+              <div class="w-full text-center text-xs rounded-xl py-2 font-semibold" style="${t.badgeStatus.Concluida}">
+                ✅ Ideia concluída — edição bloqueada (RN02)
+              </div>
+            `}
+            ${ideia.status !== 'Arquivada' ? `<button onclick="confirmarArquivar(${ideia.id})" class="flex-1 py-2.5 rounded-xl text-xs font-bold cursor-pointer" style="${t.badgeStatus.Arquivada}">📦 Arquivar</button>` : ''}
+            <button onclick="confirmarExcluir(${ideia.id})" class="px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer" style="${t.badgePrio.Alta}">🗑️ Excluir</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderForm() {
+      const t = T();
+      const d = state.draft;
+      return `
+        <div class="px-4 pt-2 pb-3 border-b flex items-center justify-between" style="background:${t.bgTopbar}; border-color:${t.border};">
+          <button onclick="go('lista')" class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer" style="border-color:${t.border}; color:${t.textPrimary};">Cancelar</button>
+          <span class="text-xs font-bold" style="color:${t.textPrimary};">${state.editingId ? 'Editar Ideia' : (state.instantMode ? '⚡ Ideia Instantânea' : 'Nova Ideia')}</span>
+          <button onclick="salvarFormulario()" class="px-3 py-1 rounded-lg text-xs font-bold cursor-pointer" style="${t.ctaStyle}">Salvar</button>
+        </div>
+
+        <div class="p-4 space-y-3">
+          ${state.instantMode ? `
+            <div class="rounded-xl p-2.5 border text-xs font-medium" style="background:${t.bannerBg}; border-color:${t.bannerBorder}; color:${t.bannerText};">
+              🧭 <strong>Aberta pelo Giroscópio!</strong> Digite rápido ou capture voz, foto ou vídeo agora.
+            </div>
+          ` : ''}
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold" style="color:${t.textPrimary};">Título *</label>
+            <input id="fTitulo" type="text" value="${d.titulo}" placeholder="Qual é a sua ideia?" class="w-full px-3 py-2 rounded-xl border text-xs outline-none" style="background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold" style="color:${t.textPrimary};">Descrição *</label>
+            <textarea id="fDesc" rows="3" placeholder="Explique seu insight..." class="w-full px-3 py-2 rounded-xl border text-xs outline-none" style="background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};">${d.descricao}</textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="text-xs font-bold" style="color:${t.textPrimary};">Prioridade</label>
+              <select id="fPrio" class="w-full px-2.5 py-2 rounded-xl border text-xs" style="background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};">
+                <option value="Baixa" ${d.prioridade==='Baixa'?'selected':''}>Baixa</option>
+                <option value="Media" ${d.prioridade==='Media'?'selected':''}>Média</option>
+                <option value="Alta" ${d.prioridade==='Alta'?'selected':''}>Alta</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="text-xs font-bold" style="color:${t.textPrimary};">Status</label>
+              <select id="fStatus" class="w-full px-2.5 py-2 rounded-xl border text-xs" style="background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};">
+                <option value="Ideia" ${d.status==='Ideia'?'selected':''}>Ideia</option>
+                <option value="Desenvolvendo" ${d.status==='Desenvolvendo'?'selected':''}>Desenvolvendo</option>
+                <option value="Concluida" ${d.status==='Concluida'?'selected':''}>Concluída</option>
+                <option value="Arquivada" ${d.status==='Arquivada'?'selected':''}>Arquivada</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold" style="color:${t.textPrimary};">Categoria *</label>
+            <select id="fCat" class="w-full px-2.5 py-2 rounded-xl border text-xs" style="background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};">
+              ${CATEGORIAS.map(c => `<option value="${c.id}" ${Number(d.categoriaId)===c.id?'selected':''}>${c.nome}</option>`).join('')}
+            </select>
+          </div>
+
+          <!-- Painel Multimídia (5 recursos nativos) -->
+          <div class="rounded-2xl p-3 border space-y-2" style="background:${t.bgSurface}; border-color:${t.border};">
+            <div class="text-xs font-bold" style="color:${t.textPrimary};">Anexos multimídia & sensores</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="simularCameraFoto()" class="p-2 rounded-xl border text-xs font-semibold cursor-pointer" style="${d.temFoto ? t.badgeStatus.Concluida : `background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};`}">
+                📷 ${d.temFoto ? 'Foto ✓' : 'Tirar foto'}
+              </button>
+              <button type="button" onclick="simularCameraVideo()" class="p-2 rounded-xl border text-xs font-semibold cursor-pointer" style="${d.temVideo ? t.badgeStatus.Concluida : `background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};`}">
+                🎥 ${d.temVideo ? 'Vídeo ' + d.videoDuracao + ' ✓' : 'Gravar vídeo'}
+              </button>
+              <button type="button" onclick="toggleRecording()" class="p-2 rounded-xl border text-xs font-semibold cursor-pointer" style="${state.recording ? 'background:#DB2777; color:#FFFFFF; border-color:#EC4899;' : d.temAudio ? t.badgeStatus.Concluida : `background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};`}">
+                🎙️ <span id="recLabel">${state.recording ? 'Gravando...' : d.temAudio ? 'Voz ' + d.audioDuracao + ' ✓' : 'Gravar voz'}</span>
+              </button>
+              <button type="button" onclick="abrirRascunho()" class="p-2 rounded-xl border text-xs font-semibold cursor-pointer" style="${d.rascunhoDataUrl ? t.badgeStatus.Concluida : `background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};`}">
+                🎨 ${d.rascunhoDataUrl ? 'Rascunho ✓' : 'Desenhar'}
+              </button>
+              <button type="button" onclick="simularGps()" class="col-span-2 p-2 rounded-xl border text-xs font-semibold cursor-pointer" style="${d.lat ? t.badgeCat : `background:${t.inputBg}; border-color:${t.border}; color:${t.textPrimary};`}">
+                📍 ${d.lat ? d.localNome + ' ✓' : 'Capturar localização atual (GPS + HTTPS)'}
+              </button>
+            </div>
+          </div>
+
+          <button onclick="salvarFormulario()" class="w-full py-3 rounded-xl text-xs font-bold shadow cursor-pointer" style="${t.ctaStyle}">
+            💾 ${state.editingId ? 'Atualizar Ideia' : 'Salvar Ideia'}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderRascunho() {
+      const t = T();
+      const cores = ['#06B6D4', '#7C3AED', '#EC4899', '#10B981', '#0F172A'];
+      return `
+        <div class="px-4 pt-2 pb-3 border-b flex items-center justify-between" style="background:${t.bgTopbar}; border-color:${t.border};">
+          <button onclick="go('form')" class="px-2.5 py-1 rounded-lg border text-xs font-semibold cursor-pointer" style="border-color:${t.border}; color:${t.textPrimary};">← Voltar</button>
+          <span class="text-xs font-bold" style="color:${t.textPrimary};">🎨 Quadro de Rascunho</span>
+          <button onclick="saveCanvas()" class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer" style="${t.ctaStyle}">Salvar PNG</button>
+        </div>
+
+        <div class="p-3.5 space-y-3">
+          <div class="bg-white rounded-2xl border-2 border-dashed overflow-hidden shadow-inner" style="border-color:${t.violet};">
+            <canvas id="sketchCanvas" width="320" height="410" class="w-full block touch-none cursor-crosshair"></canvas>
+          </div>
+
+          <div class="rounded-2xl p-3 border flex items-center justify-between gap-2" style="background:${t.bgSurface}; border-color:${t.border};">
+            <div class="flex items-center gap-2">
+              ${cores.map(c => `
+                <button data-color="${c}" onclick="setBrushColor('${c}')" style="background:${c}; ${canvasColor===c ? `outline:2px solid ${t.cyan}; outline-offset:2px;` : ''}" class="color-dot w-7 h-7 rounded-full cursor-pointer border border-white/25"></button>
+              `).join('')}
+            </div>
+            <button onclick="clearCanvas()" class="px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer" style="border-color:${t.border}; color:${t.textPrimary};">🧽 Limpar</button>
+          </div>
+          <p class="text-xs text-center m-0" style="color:${t.textSecondary};">Desenhe livremente na tela branca (ViewCanvas).</p>
+        </div>
+      `;
+    }
+
+    function renderMapa() {
+      const t = T();
+      const comGps = state.ideias.filter(i => i.lat && i.mapX !== null);
+      const sel = comGps.find(i => i.id === state.selectedPinId) || comGps[0];
+      const darkMap = state.theme === 'dark';
+
+      return `
+        <div class="px-4 pt-2 pb-3 border-b flex items-center justify-between" style="background:${t.bgTopbar}; border-color:${t.border};">
+          <div>
+            <div class="text-sm font-extrabold" style="color:${t.textPrimary};">🗺️ Mapa de Ideias</div>
+            <div class="text-xs" style="color:${t.textSecondary};">osmdroid · ${comGps.length} local(is)</div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="${t.badgeCat}">🌐 HTTPS</span>
+        </div>
+
+        <div class="p-3.5 space-y-3">
+          <div class="relative h-80 rounded-2xl overflow-hidden border" style="border-color:${t.border};">
+            <svg viewBox="0 0 320 320" class="w-full h-full">
+              <rect width="320" height="320" fill="${darkMap ? '#0E172A' : '#EEF4EA'}"/>
+              <path d="M0 90 Q120 75 320 110" stroke="${darkMap ? '#1E293B' : '#FFFFFF'}" stroke-width="14" fill="none"/>
+              <path d="M0 215 Q160 190 320 230" stroke="${darkMap ? '#1E293B' : '#FFFFFF'}" stroke-width="12" fill="none"/>
+              <path d="M95 0 Q110 160 85 320" stroke="${darkMap ? '#1E293B' : '#FFFFFF'}" stroke-width="12" fill="none"/>
+              <path d="M225 0 Q210 150 245 320" stroke="${darkMap ? '#1E293B' : '#FFFFFF'}" stroke-width="14" fill="none"/>
+              <path d="M0 90 Q120 75 320 110" stroke="${darkMap ? '#0891B2' : '#F59E0B'}" stroke-width="2.5" fill="none" opacity="0.65"/>
+              <path d="M225 0 Q210 150 245 320" stroke="${darkMap ? '#7C3AED' : '#F59E0B'}" stroke-width="2.5" fill="none" opacity="0.65"/>
+              <rect x="20" y="120" width="55" height="60" rx="8" fill="${darkMap ? '#064E3B' : '#CDEAC0'}" opacity="0.6"/>
+              <rect x="125" y="25" width="75" height="45" rx="8" fill="${darkMap ? '#064E3B' : '#CDEAC0'}" opacity="0.6"/>
+              <rect x="255" y="135" width="50" height="65" rx="8" fill="${darkMap ? '#1E3A8A' : '#DBEAFE'}" opacity="0.7"/>
+              <text x="12" y="308" font-size="12" fill="${darkMap ? '#94A3B8' : '#64748B'}">© OpenStreetMap · Passos, MG</text>
+            </svg>
+
+            ${comGps.map((ideia, idx) => `
+              <button onclick="state.selectedPinId=${ideia.id}; render()" style="left:${ideia.mapX}%; top:${ideia.mapY}%;" class="absolute -translate-x-1/2 -translate-y-full cursor-pointer transition hover:scale-110 ${sel && sel.id===ideia.id ? 'scale-125 z-20' : 'z-10'}">
+                <div class="px-2 py-1 rounded-full text-xs font-bold text-white shadow-lg ${sel && sel.id===ideia.id ? 'nebula-grad ring-2 ring-white' : 'bg-violet-700'}">
+                  💡 ${idx + 1}
+                </div>
+              </button>
+            `).join('')}
+          </div>
+
+          ${sel ? `
+            <div class="rounded-2xl p-3.5 border space-y-2" style="background:${t.bgSurface}; border-color:${t.border};">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold" style="color:${t.textPrimary};">${sel.titulo}</div>
+                  <div class="text-xs mt-0.5" style="color:${t.textSecondary};">📍 ${sel.localNome}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="${t.badgePrio[sel.prioridade]}">${sel.prioridade}</span>
+              </div>
+              <button onclick="go('detalhe', {id:${sel.id}})" class="w-full py-2 rounded-xl text-xs font-bold cursor-pointer" style="${t.ctaStyle}">
+                Abrir detalhes da ideia →
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderBottomNav() {
+      const t = T();
+      const items = [
+        { key: 'dashboard', icon: '🏠', label: 'Início' },
+        { key: 'lista', icon: '💡', label: 'Ideias' },
+        { key: 'mapa', icon: '🗺️', label: 'Mapa' }
+      ];
+      const nav = document.getElementById('bottomNav');
+      nav.style.background = t.bgTopbar;
+      nav.style.borderColor = t.border;
+      nav.innerHTML = items.map(it => {
+        const active = state.screen === it.key || (it.key === 'lista' && ['detalhe', 'form', 'rascunho'].includes(state.screen));
+        return `
+          <button onclick="go('${it.key}')" class="flex flex-col items-center py-1 rounded-xl cursor-pointer transition" style="background:${active ? t.activeTabBg : 'transparent'}; color:${active ? t.activeTabText : t.textSecondary}; font-weight:${active ? '700' : '500'};">
+            <span class="text-base leading-none">${it.icon}</span>
+            <span class="text-xs mt-1">${it.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTopTabs() {
+      const tabs = [
+        { key: 'dashboard', label: '1. Dashboard' },
+        { key: 'lista', label: '2. Minhas Ideias' },
+        { key: 'detalhe', label: '3. Detalhes (Foto+Vídeo)' },
+        { key: 'form', label: '4. Nova/Editar' },
+        { key: 'rascunho', label: '5. Rascunho (Canvas)' },
+        { key: 'mapa', label: '6. Mapa de Ideias' }
+      ];
+      document.getElementById('screenTabs').innerHTML = tabs.map(t => {
+        const active = state.screen === t.key;
+        return `
+          <button onclick="${t.key==='form' ? 'iniciarNovaIdeia(false)' : `go('${t.key}')`}" class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap cursor-pointer transition border ${active ? 'nebula-grad text-white border-transparent shadow-sm' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:opacity-80'}">
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSpecPanel() {
+      const spec = SCREEN_SPECS[state.screen];
+      document.getElementById('specTitle').textContent = spec.title;
+      document.getElementById('specActivity').textContent = spec.activity;
+      document.getElementById('specDesc').textContent = spec.desc;
+      document.getElementById('specTags').innerHTML = spec.tags.map(t =>
+        `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">${t}</span>`
+      ).join('');
+      document.getElementById('specTry').innerHTML = spec.tryList.map(i => `<li>${i}</li>`).join('');
+    }
+
+    function render() {
+      const t = T();
+      const frame = document.getElementById('phoneFrame');
+      const sb = document.getElementById('statusBar');
+      const sc = document.getElementById('phoneScreen');
+
+      frame.style.background = t.bgScreen;
+      frame.style.color = t.textPrimary;
+      sb.style.background = t.bgTopbar;
+      sb.style.color = t.textSecondary;
+      sc.style.background = t.bgScreen;
+
+      document.getElementById('extThemeBtn').textContent =
+        state.theme === 'dark' ? '☀️ Ver Modo Claro (Cristal)' : '🌙 Ver Modo Escuro (Neon)';
+
+      if (state.screen === 'dashboard') sc.innerHTML = renderDashboard();
+      else if (state.screen === 'lista') sc.innerHTML = renderLista();
+      else if (state.screen === 'detalhe') sc.innerHTML = renderDetalhe();
+      else if (state.screen === 'form') sc.innerHTML = renderForm();
+      else if (state.screen === 'rascunho') {
+        sc.innerHTML = renderRascunho();
+        setTimeout(initCanvas, 0);
+      } else if (state.screen === 'mapa') sc.innerHTML = renderMapa();
+
+      renderBottomNav();
+      renderTopTabs();
+      renderSpecPanel();
+    }
+
+    render();
+  </script>
+</body>
+</html>

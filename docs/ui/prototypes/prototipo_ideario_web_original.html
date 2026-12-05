@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protótipo Original — Ideário Web (Angular + Bootstrap)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --secondary: #1e293b;
+      --secondary-foreground: #f1f5f9;
+      --primary: #7c3aed;
+      --primary-foreground: #ffffff;
+    }
+    .orig-navbar {
+      background: linear-gradient(90deg, #2563eb, #7c3aed, #db2777);
+      min-height: 92px;
+      position: relative;
+    }
+    .orig-brand-icon {
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.7)) drop-shadow(0 3px 5px rgba(0,0,0,0.2));
+    }
+    .orig-tab {
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.5);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      padding: 8px 20px;
+      transition: 0.2s;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .orig-tab:hover, .orig-tab.active {
+      background-color: #ffffff;
+      color: #2563eb;
+      border-color: #ffffff;
+    }
+    .browser-shell {
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #212529;
+      transition: max-width 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+    <!-- Barra de controle externa -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl orig-navbar text-white font-bold text-base shadow">🌐</span>
+            <h1 class="text-lg font-bold text-[var(--foreground)] m-0">Ideário Original (Web — Angular + Bootstrap)</h1>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] m-0">
+            Reprodução fiel das 4 rotas originais (<code class="font-mono">/</code>, <code class="font-mono">/ideias</code>, <code class="font-mono">/ideias/:id</code>, <code class="font-mono">/ideias/nova</code>) carregada com os dados de <code class="font-mono">banco/dados-teste.sql</code>.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-[var(--muted-foreground)]">Visualização:</span>
+          <button id="btnDesktop" onclick="setViewport('desktop')" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]">
+            🖥️ Desktop
+          </button>
+          <button id="btnMobileWeb" onclick="setViewport('mobile')" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]">
+            📱 Celular (Web responsivo)
+          </button>
+        </div>
+      </div>
+
+      <!-- Diferenças rápidas em relação ao Android -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <span class="font-semibold text-[var(--foreground)]">Stack original:</span>
+          <span class="text-[var(--muted-foreground)]"> Angular + Bootstrap 5 + SweetAlert2 + Node/MySQL</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <span class="font-semibold text-[var(--foreground)]">Telas originais (4):</span>
+          <span class="text-[var(--muted-foreground)]"> Dashboard, Minhas Ideias (tabela), Detalhe e Formulário</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+          <span class="font-semibold text-[var(--foreground)]">Sem recursos mobile:</span>
+          <span class="text-[var(--muted-foreground)]"> apenas texto/categoria/prioridade/status (sem câmera, voz, canvas, GPS, giroscópio ou notificação)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Janela de Navegador simulando localhost:4200 -->
+    <div id="browserWrapper" class="mx-auto w-full transition-all">
+      <div class="browser-shell relative">
+        <!-- Barra de endereço do navegador -->
+        <div class="bg-slate-100 border-b border-slate-200 px-4 py-2 flex items-center gap-3 text-xs text-slate-600">
+          <div class="flex gap-1.5 shrink-0">
+            <span class="w-3 h-3 rounded-full bg-rose-400 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
+          </div>
+          <div id="urlBar" class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-1 font-mono text-xs text-slate-700 truncate">
+            http://localhost:4200/
+          </div>
+        </div>
+
+        <!-- SweetAlert2 Mock Modal -->
+        <div id="swalOverlay" class="hidden absolute inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+          <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center space-y-3">
+            <div id="swalIcon" class="w-14 h-14 mx-auto rounded-full flex items-center justify-center text-2xl font-bold"></div>
+            <h3 id="swalTitle" class="text-lg font-bold text-slate-800 m-0"></h3>
+            <p id="swalText" class="text-xs text-slate-600 m-0"></p>
+            <div id="swalButtons" class="flex justify-center gap-2 pt-2"></div>
+          </div>
+        </div>
+
+        <!-- Navbar original (navbar.html + navbar.css) -->
+        <nav class="orig-navbar px-5 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <button onclick="navigate('home')" class="flex items-center gap-3 text-left text-white cursor-pointer bg-transparent border-0 pb-2 sm:pb-4">
+            <span class="orig-brand-icon text-3xl leading-none">💡</span>
+            <div>
+              <div class="text-2xl font-bold leading-none tracking-tight">
+                Ideário<span style="color:#ffd6ff">.</span>
+              </div>
+              <small class="block text-xs text-white/90 mt-1">Dê vida às suas ideias.</small>
+            </div>
+          </button>
+
+          <div class="flex gap-2 self-end">
+            <button id="tabHome" onclick="navigate('home')" class="orig-tab cursor-pointer">Dashboard</button>
+            <button id="tabIdeias" onclick="navigate('ideias')" class="orig-tab cursor-pointer">Minhas ideias</button>
+          </div>
+        </nav>
+
+        <!-- Conteúdo da rota Angular (<router-outlet>) -->
+        <main id="webContent" class="bg-white min-h-[540px] p-5 sm:p-8"></main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIAS = [
+      { id: 1, nome: 'Negócios' },
+      { id: 2, nome: 'Tecnologia' },
+      { id: 3, nome: 'Estudos' },
+      { id: 4, nome: 'Criatividade' },
+      { id: 5, nome: 'Pessoal' },
+      { id: 6, nome: 'Finanças' },
+      { id: 7, nome: 'Saúde e Bem-estar' },
+      { id: 8, nome: 'Viagens e Lazer' },
+      { id: 9, nome: 'Social' },
+      { id: 10, nome: 'Outros' }
+    ];
+
+    // Dados exatos de banco/dados-teste.sql
+    let state = {
+      route: 'home', // home | ideias | detalhe | form
+      selectedId: null,
+      editingId: null,
+      viewport: 'desktop',
+      busca: '',
+      categoriaSelecionada: '',
+      statusSelecionado: '',
+      prioridadeSelecionada: '',
+      ideias: [
+        {
+          id: 1,
+          titulo: 'Aplicativo de receitas',
+          descricao: 'Criar um app para organizar receitas favoritas.',
+          prioridade: 'Alta',
+          status: 'Ideia',
+          categoriaId: 2,
+          dataCriacao: '10/07/2026 14:20'
+        },
+        {
+          id: 2,
+          titulo: 'Curso de programação',
+          descricao: 'Fazer um curso online sobre desenvolvimento web.',
+          prioridade: 'Media',
+          status: 'Desenvolvendo',
+          categoriaId: 3,
+          dataCriacao: '10/07/2026 15:05'
+        },
+        {
+          id: 3,
+          titulo: 'Loja virtual',
+          descricao: 'Criar uma loja virtual para vender produtos artesanais.',
+          prioridade: 'Alta',
+          status: 'Concluida',
+          categoriaId: 1,
+          dataCriacao: '10/07/2026 16:40'
+        },
+        {
+          id: 4,
+          titulo: 'Diário de hábitos',
+          descricao: 'Aplicativo para acompanhar hábitos diários.',
+          prioridade: 'Baixa',
+          status: 'Desenvolvendo',
+          categoriaId: 7,
+          dataCriacao: '10/07/2026 18:10'
+        },
+        {
+          id: 5,
+          titulo: 'Canal de vídeos',
+          descricao: 'Produzir conteúdo sobre tecnologia e programação.',
+          prioridade: 'Media',
+          status: 'Ideia',
+          categoriaId: 4,
+          dataCriacao: '10/07/2026 20:00'
+        },
+        {
+          id: 6,
+          titulo: 'Viagem internacional',
+          descricao: 'Planejar uma viagem para conhecer novos lugares.',
+          prioridade: 'Baixa',
+          status: 'Arquivada',
+          categoriaId: 8,
+          dataCriacao: '11/07/2026 09:30'
+        }
+      ]
+    };
+
+    function getCatNome(id) {
+      const c = CATEGORIAS.find(x => x.id === Number(id));
+      return c ? c.nome : 'Outros';
+    }
+
+    function setViewport(mode) {
+      state.viewport = mode;
+      const wrapper = document.getElementById('browserWrapper');
+      const bDesk = document.getElementById('btnDesktop');
+      const bMob = document.getElementById('btnMobileWeb');
+      if (mode === 'mobile') {
+        wrapper.style.maxWidth = '390px';
+        bMob.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bDesk.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]';
+      } else {
+        wrapper.style.maxWidth = '100%';
+        bDesk.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bMob.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)]';
+      }
+    }
+
+    // SweetAlert2 (AlertService original)
+    function swalClose() {
+      document.getElementById('swalOverlay').classList.add('hidden');
+    }
+
+    function swalSucesso(msg) {
+      const icon = document.getElementById('swalIcon');
+      icon.className = 'w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold';
+      icon.textContent = '✓';
+      document.getElementById('swalTitle').textContent = 'Sucesso!';
+      document.getElementById('swalText').textContent = msg;
+      document.getElementById('swalButtons').innerHTML = '';
+      document.getElementById('swalOverlay').classList.remove('hidden');
+      setTimeout(swalClose, 1600);
+    }
+
+    function swalErro(msg) {
+      const icon = document.getElementById('swalIcon');
+      icon.className = 'w-14 h-14 mx-auto rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-2xl font-bold';
+      icon.textContent = '✕';
+      document.getElementById('swalTitle').textContent = 'Erro!';
+      document.getElementById('swalText').textContent = msg;
+      document.getElementById('swalButtons').innerHTML =
+        `<button onclick="swalClose()" class="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-blue-600 cursor-pointer">OK</button>`;
+      document.getElementById('swalOverlay').classList.remove('hidden');
+    }
+
+    function swalConfirmar(msg, onConfirm) {
+      const icon = document.getElementById('swalIcon');
+      icon.className = 'w-14 h-14 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-bold';
+      icon.textContent = '!';
+      document.getElementById('swalTitle').textContent = 'Tem certeza?';
+      document.getElementById('swalText').textContent = msg;
+      const btns = document.getElementById('swalButtons');
+      btns.innerHTML = '';
+      const bOk = document.createElement('button');
+      bOk.textContent = 'Confirmar';
+      bOk.style.backgroundColor = '#dc3545';
+      bOk.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer';
+      bOk.onclick = () => { swalClose(); onConfirm(); };
+
+      const bCancel = document.createElement('button');
+      bCancel.textContent = 'Cancelar';
+      bCancel.style.backgroundColor = '#6c757d';
+      bCancel.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-white cursor-pointer';
+      bCancel.onclick = swalClose;
+
+      btns.appendChild(bOk);
+      btns.appendChild(bCancel);
+      document.getElementById('swalOverlay').classList.remove('hidden');
+    }
+
+    function navigate(route, id = null) {
+      if (route === 'form' && id !== null) {
+        const ideia = state.ideias.find(i => i.id === id);
+        if (ideia && ideia.status === 'Concluida') {
+          swalErro('Ideias concluídas não podem ser editadas.');
+          return;
+        }
+        state.editingId = id;
+      } else if (route === 'form') {
+        state.editingId = null;
+      }
+      if (route === 'detalhe') {
+        state.selectedId = id;
+      }
+      state.route = route;
+      render();
+    }
+
+    function arquivar(id) {
+      swalConfirmar('A ideia será movida para arquivadas.', () => {
+        const ideia = state.ideias.find(i => i.id === id);
+        if (ideia) ideia.status = 'Arquivada';
+        render();
+        swalSucesso('A ideia foi arquivada com sucesso.');
+      });
+    }
+
+    function excluir(id) {
+      swalConfirmar('Essa ação não poderá ser desfeita.', () => {
+        state.ideias = state.ideias.filter(i => i.id !== id);
+        if (state.route === 'detalhe') state.route = 'ideias';
+        render();
+        swalSucesso('A ideia foi removida com sucesso.');
+      });
+    }
+
+    function salvarForm() {
+      const titulo = document.getElementById('origTitulo').value.trim();
+      const descricao = document.getElementById('origDesc').value.trim();
+      const prioridade = document.getElementById('origPrio').value;
+      const status = document.getElementById('origStatus').value;
+      const categoriaId = Number(document.getElementById('origCat').value);
+
+      if (!titulo || !descricao || !categoriaId) {
+        swalErro('Preencha Título, Descrição e Categoria.');
+        return;
+      }
+
+      if (state.editingId) {
+        const idx = state.ideias.findIndex(i => i.id === state.editingId);
+        if (idx >= 0) {
+          state.ideias[idx] = { ...state.ideias[idx], titulo, descricao, prioridade, status, categoriaId };
+        }
+        state.route = 'ideias';
+        render();
+        swalSucesso('Ideia atualizada com sucesso.');
+      } else {
+        const novoId = Math.max(0, ...state.ideias.map(i => i.id)) + 1;
+        state.ideias.unshift({
+          id: novoId,
+          titulo,
+          descricao,
+          prioridade,
+          status,
+          categoriaId,
+          dataCriacao: '04/12/2026 12:15'
+        });
+        state.route = 'ideias';
+        render();
+        swalSucesso('Ideia cadastrada com sucesso.');
+      }
+    }
+
+    function prioClass(p) {
+      if (p === 'Alta') return 'bg-red-600 text-white';
+      if (p === 'Media') return 'bg-amber-400 text-slate-900';
+      return 'bg-emerald-600 text-white';
+    }
+
+    function statusClass(s) {
+      if (s === 'Ideia') return 'bg-blue-600 text-white';
+      if (s === 'Desenvolvendo') return 'bg-amber-400 text-slate-900';
+      if (s === 'Concluida') return 'bg-emerald-600 text-white';
+      return 'bg-slate-500 text-white';
+    }
+
+    // --- Páginas originais ---
+    function renderHome() {
+      const total = state.ideias.length;
+      const emDev = state.ideias.filter(i => i.status === 'Desenvolvendo').length;
+      const concluidas = state.ideias.filter(i => i.status === 'Concluida').length;
+      const alta = state.ideias.filter(i => i.prioridade === 'Alta').length;
+      // home.ts faz dados.slice().reverse().slice(0, 5)
+      const ultimas = state.ideias.slice(0, 5);
+
+      return `
+        <div class="space-y-7">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 m-0">Dashboard</h2>
+            <p class="text-xs text-slate-500 mt-1 mb-0">Acompanhe suas ideias e projetos.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-lg bg-white border border-blue-600 shadow-sm p-4">
+              <div class="text-xs text-slate-500 font-semibold">💡 Total de ideias</div>
+              <div class="text-3xl font-bold text-slate-900 mt-2">${total}</div>
+            </div>
+            <div class="rounded-lg bg-white border border-amber-400 shadow-sm p-4">
+              <div class="text-xs text-slate-500 font-semibold">🛠️ Em desenvolvimento</div>
+              <div class="text-3xl font-bold text-slate-900 mt-2">${emDev}</div>
+            </div>
+            <div class="rounded-lg bg-white border border-emerald-600 shadow-sm p-4">
+              <div class="text-xs text-slate-500 font-semibold">✅ Concluídas</div>
+              <div class="text-3xl font-bold text-slate-900 mt-2">${concluidas}</div>
+            </div>
+            <div class="rounded-lg bg-white border border-red-600 shadow-sm p-4">
+              <div class="text-xs text-slate-500 font-semibold">🔥 Alta prioridade</div>
+              <div class="text-3xl font-bold text-slate-900 mt-2">${alta}</div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 m-0">Últimas ideias</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${ultimas.map(ideia => `
+                <div class="rounded-lg bg-white border border-slate-200 shadow-sm p-4 space-y-2">
+                  <div class="text-sm font-bold text-slate-900">${ideia.titulo}</div>
+                  <p class="text-xs text-slate-500 m-0">${ideia.descricao}</p>
+                  <div class="flex flex-wrap gap-2 pt-1">
+                    <span class="px-2 py-0.5 rounded text-xs font-semibold bg-blue-600 text-white">${getCatNome(ideia.categoriaId)}</span>
+                    <span class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-500 text-white">${ideia.status}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIdeias() {
+      const qtdArq = state.ideias.filter(i => i.status === 'Arquivada').length;
+      const filtradas = state.ideias.filter(ideia => {
+        const texto = ideia.titulo.toLowerCase().includes(state.busca.toLowerCase());
+        const cat = !state.categoriaSelecionada || ideia.categoriaId === Number(state.categoriaSelecionada);
+        const st = !state.statusSelecionado || ideia.status === state.statusSelecionado;
+        if (!state.statusSelecionado && ideia.status === 'Arquivada') return false;
+        const pr = !state.prioridadeSelecionada || ideia.prioridade === state.prioridadeSelecionada;
+        return texto && cat && st && pr;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 m-0">Minhas Ideias</h2>
+              <p class="text-xs text-slate-500 mt-1 mb-0">Acompanhe suas ideias e projetos.</p>
+            </div>
+            <button onclick="navigate('form')" class="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+              + Nova ideia
+            </button>
+          </div>
+
+          <div class="rounded-lg bg-white border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+            <!-- 4 filtros (ideias.html) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input type="text" value="${state.busca}" oninput="state.busca=this.value; render()" placeholder="Buscar ideia..." class="px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-800" />
+              <select onchange="state.categoriaSelecionada=this.value; render()" class="px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-800 bg-white">
+                <option value="">Todas as categorias</option>
+                ${CATEGORIAS.map(c => `<option value="${c.id}" ${Number(state.categoriaSelecionada)===c.id?'selected':''}>${c.nome}</option>`).join('')}
+              </select>
+              <select onchange="state.statusSelecionado=this.value; render()" class="px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-800 bg-white">
+                <option value="">Todos os status</option>
+                <option value="Ideia" ${state.statusSelecionado==='Ideia'?'selected':''}>Ideia</option>
+                <option value="Desenvolvendo" ${state.statusSelecionado==='Desenvolvendo'?'selected':''}>Desenvolvendo</option>
+                <option value="Concluida" ${state.statusSelecionado==='Concluida'?'selected':''}>Concluída</option>
+                <option value="Arquivada" ${state.statusSelecionado==='Arquivada'?'selected':''}>Arquivada</option>
+              </select>
+              <select onchange="state.prioridadeSelecionada=this.value; render()" class="px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-800 bg-white">
+                <option value="">Todas as prioridades</option>
+                <option value="Baixa" ${state.prioridadeSelecionada==='Baixa'?'selected':''}>Baixa</option>
+                <option value="Media" ${state.prioridadeSelecionada==='Media'?'selected':''}>Média</option>
+                <option value="Alta" ${state.prioridadeSelecionada==='Alta'?'selected':''}>Alta</option>
+              </select>
+            </div>
+
+            <!-- Tabela Bootstrap (table-responsive) -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b-2 border-slate-200 text-slate-700">
+                    <th class="py-2.5 px-2 font-bold">Título</th>
+                    <th class="py-2.5 px-2 font-bold">Categoria</th>
+                    <th class="py-2.5 px-2 font-bold">Prioridade</th>
+                    <th class="py-2.5 px-2 font-bold">Status</th>
+                    <th class="py-2.5 px-2 font-bold text-center">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtradas.length === 0 ? `
+                    <tr>
+                      <td colspan="5" class="py-6 text-center text-slate-500">Nenhuma ideia encontrada.</td>
+                    </tr>
+                  ` : filtradas.map(ideia => `
+                    <tr class="border-b border-slate-200 hover:bg-slate-50">
+                      <td class="py-2.5 px-2 font-medium text-slate-900">${ideia.titulo}</td>
+                      <td class="py-2.5 px-2 text-slate-700">${getCatNome(ideia.categoriaId)}</td>
+                      <td class="py-2.5 px-2">
+                        <span class="px-2 py-0.5 rounded text-xs font-semibold ${prioClass(ideia.prioridade)}">${ideia.prioridade}</span>
+                      </td>
+                      <td class="py-2.5 px-2">
+                        <span class="px-2 py-0.5 rounded text-xs font-semibold ${statusClass(ideia.status)}">${ideia.status}</span>
+                      </td>
+                      <td class="py-2.5 px-2 text-center whitespace-nowrap">
+                        <button onclick="navigate('detalhe', ${ideia.id})" title="Visualizar" class="px-2 py-1 rounded border border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white cursor-pointer mr-1">👁️</button>
+                        ${ideia.status !== 'Concluida' ? `<button onclick="navigate('form', ${ideia.id})" title="Editar" class="px-2 py-1 rounded border border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-white cursor-pointer mr-1">✏️</button>` : ''}
+                        ${ideia.status !== 'Arquivada' ? `<button onclick="arquivar(${ideia.id})" title="Arquivar" class="px-2 py-1 rounded border border-slate-500 text-slate-600 hover:bg-slate-600 hover:text-white cursor-pointer mr-1">📦</button>` : ''}
+                        <button onclick="excluir(${ideia.id})" title="Excluir" class="px-2 py-1 rounded border border-red-600 text-red-600 hover:bg-red-600 hover:text-white cursor-pointer">🗑️</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            ${qtdArq > 0 ? `
+              <div class="text-xs text-slate-500 pt-1">
+                📦 ${qtdArq} ideia(s) arquivada(s). Utilize o filtro de status para visualizá-las.
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDetalhe() {
+      const ideia = state.ideias.find(i => i.id === state.selectedId);
+      if (!ideia) return `<p class="text-xs text-slate-500">Carregando ideia...</p>`;
+
+      return `
+        <div class="rounded-lg bg-white border border-slate-200 shadow-sm p-6 space-y-4">
+          <h2 class="text-2xl font-bold text-slate-900 m-0">${ideia.titulo}</h2>
+          <hr class="border-slate-200" />
+
+          <div>
+            <h5 class="text-sm font-bold text-slate-800 mb-1">Descrição</h5>
+            <p class="text-xs text-slate-700 leading-relaxed m-0">${ideia.descricao}</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div>
+              <strong class="text-xs text-slate-800 block">Categoria</strong>
+              <p class="text-xs text-slate-600 mt-1 mb-0">${getCatNome(ideia.categoriaId)}</p>
+            </div>
+            <div>
+              <strong class="text-xs text-slate-800 block">Prioridade</strong>
+              <p class="text-xs text-slate-600 mt-1 mb-0">${ideia.prioridade}</p>
+            </div>
+            <div>
+              <strong class="text-xs text-slate-800 block">Status</strong>
+              <p class="text-xs text-slate-600 mt-1 mb-0">${ideia.status}</p>
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <strong class="text-xs text-slate-800 block">Criada em:</strong>
+            <p class="text-xs text-slate-600 mt-1 mb-0">${ideia.dataCriacao}</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-2">
+            <button onclick="navigate('ideias')" class="px-3.5 py-2 rounded-md border border-slate-500 text-slate-600 hover:bg-slate-600 hover:text-white text-xs font-semibold cursor-pointer">
+              ← Voltar
+            </button>
+            ${ideia.status !== 'Concluida' ? `
+              <button onclick="navigate('form', ${ideia.id})" class="px-3.5 py-2 rounded-md border border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-white text-xs font-semibold cursor-pointer">
+                ✏️ Editar
+              </button>
+            ` : ''}
+            <button onclick="excluir(${ideia.id})" class="px-3.5 py-2 rounded-md border border-red-600 text-red-600 hover:bg-red-600 hover:text-white text-xs font-semibold cursor-pointer">
+              🗑️ Excluir
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderForm() {
+      const ideia = state.editingId ? state.ideias.find(i => i.id === state.editingId) : null;
+      return `
+        <div class="space-y-5 max-w-3xl">
+          <h2 class="text-2xl font-bold text-slate-900 m-0">${ideia ? 'Editar Ideia' : 'Nova Ideia'}</h2>
+
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-700 block">Título</label>
+              <input id="origTitulo" type="text" value="${ideia ? ideia.titulo : ''}" class="w-full px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-900" />
+            </div>
+
+            <div class="space-y-1">
+              <label class="text-xs font-semibold text-slate-700 block">Descrição</label>
+              <textarea id="origDesc" rows="4" class="w-full px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-900">${ideia ? ideia.descricao : ''}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="space-y-1">
+                <label class="text-xs font-semibold text-slate-700 block">Prioridade</label>
+                <select id="origPrio" class="w-full px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-900 bg-white">
+                  <option value="Baixa" ${(!ideia || ideia.prioridade==='Baixa')?'selected':''}>Baixa</option>
+                  <option value="Media" ${ideia && ideia.prioridade==='Media'?'selected':''}>Média</option>
+                  <option value="Alta" ${ideia && ideia.prioridade==='Alta'?'selected':''}>Alta</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-semibold text-slate-700 block">Status</label>
+                <select id="origStatus" class="w-full px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-900 bg-white">
+                  <option value="Ideia" ${(!ideia || ideia.status==='Ideia')?'selected':''}>Ideia</option>
+                  <option value="Desenvolvendo" ${ideia && ideia.status==='Desenvolvendo'?'selected':''}>Desenvolvendo</option>
+                  <option value="Concluida" ${ideia && ideia.status==='Concluida'?'selected':''}>Concluída</option>
+                  <option value="Arquivada" ${ideia && ideia.status==='Arquivada'?'selected':''}>Arquivada</option>
+                </select>
+              </div>
+
+              <div class="space-y-1">
+                <label class="text-xs font-semibold text-slate-700 block">Categoria</label>
+                <select id="origCat" class="w-full px-3 py-2 rounded-md border border-slate-300 text-xs text-slate-900 bg-white">
+                  <option value="">Selecione uma categoria</option>
+                  ${CATEGORIAS.map(c => `<option value="${c.id}" ${ideia && ideia.categoriaId===c.id?'selected':''}>${c.nome}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+              <button onclick="salvarForm()" class="px-4 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                💾 ${ideia ? 'Atualizar ideia' : 'Salvar ideia'}
+              </button>
+              <button onclick="navigate('ideias')" class="px-4 py-2 rounded-md border border-slate-500 text-slate-600 hover:bg-slate-600 hover:text-white text-xs font-semibold cursor-pointer">
+                ✕ Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const content = document.getElementById('webContent');
+      const urlBar = document.getElementById('urlBar');
+      const tabHome = document.getElementById('tabHome');
+      const tabIdeias = document.getElementById('tabIdeias');
+
+      tabHome.classList.toggle('active', state.route === 'home');
+      tabIdeias.classList.toggle('active', state.route === 'ideias');
+
+      if (state.route === 'home') {
+        urlBar.textContent = 'http://localhost:4200/';
+        content.innerHTML = renderHome();
+      } else if (state.route === 'ideias') {
+        urlBar.textContent = 'http://localhost:4200/ideias';
+        content.innerHTML = renderIdeias();
+      } else if (state.route === 'detalhe') {
+        urlBar.textContent = `http://localhost:4200/ideias/${state.selectedId}`;
+        content.innerHTML = renderDetalhe();
+      } else if (state.route === 'form') {
+        urlBar.textContent = state.editingId
+          ? `http://localhost:4200/ideias/editar/${state.editingId}`
+          : 'http://localhost:4200/ideias/nova';
+        content.innerHTML = renderForm();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
