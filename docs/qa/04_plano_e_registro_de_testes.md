@@ -37,16 +37,16 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Classe / Método Alvo | Cenário Testado | Resultado Esperado | Status | Data |
 |---|---|---|---|:-:|:-:|
-| `TU01` | `IdeaFilterService.validateInput` | Título vazio ou apenas espaços (`"   "`) | Retorna erro `"Título é obrigatório."` (`RN01`) | ⬜ | — |
-| `TU02` | `IdeaFilterService.validateInput` | Descrição vazia ou apenas espaços | Retorna erro `"Descrição é obrigatória."` (`RN01`) | ⬜ | — |
-| `TU03` | `IdeaFilterService.validateInput` | Categoria nula ou `<= 0` | Retorna erro `"Categoria é obrigatória."` (`RN01`) | ⬜ | — |
-| `TU04` | `IdeaFilterService.validateInput` | Título, descrição e categoria válidos | Retorna `null` (válido) | ⬜ | — |
-| `TU05` | `IdeaFilterService.isEditable` | Ideia com status `Concluida` | Retorna `false` (`RN02`) | ⬜ | — |
-| `TU06` | `IdeaFilterService.isEditable` | Ideia com status `Ideia`, `Desenvolvendo` ou `Arquivada` | Retorna `true` | ⬜ | — |
-| `TU07` | `IdeaFilterService.filter` | Filtro de status vazio com ideias arquivadas na lista | Oculta todas as `Arquivada` (`RN03`) | ⬜ | — |
-| `TU08` | `IdeaFilterService.filter` | Filtro de status = `"Arquivada"` | Retorna somente ideias `Arquivada` | ⬜ | — |
-| `TU09` | `IdeaFilterService.filter` | Busca case-insensitive (`"carona"`) + categoria + prioridade | Retorna apenas itens que atendem aos 3 critérios simultaneamente | ⬜ | — |
-| `TU10` | `IdeaModel.hasLocation` | Latitude/longitude nulas vs. preenchidas | Retorna `false` se algum for nulo; `true` se ambos presentes | ⬜ | — |
+| `TU01` | `IdeaFilterService.validateInput` | Título vazio ou apenas espaços (`"   "`) | Retorna erro `"Título é obrigatório."` (`RN01`) | ✅ | 05/12/2026 |
+| `TU02` | `IdeaFilterService.validateInput` | Descrição vazia ou apenas espaços | Retorna erro `"Descrição é obrigatória."` (`RN01`) | ✅ | 05/12/2026 |
+| `TU03` | `IdeaFilterService.validateInput` | Categoria nula ou `<= 0` | Retorna erro `"Categoria é obrigatória."` (`RN01`) | ✅ | 05/12/2026 |
+| `TU04` | `IdeaFilterService.validateInput` | Título, descrição e categoria válidos | Retorna `null` (válido) | ✅ | 05/12/2026 |
+| `TU05` | `IdeaFilterService.isEditable` | Ideia com status `Concluida` | Retorna `false` (`RN02`) | ✅ | 05/12/2026 |
+| `TU06` | `IdeaFilterService.isEditable` | Ideia com status `Ideia`, `Desenvolvendo` ou `Arquivada` | Retorna `true` | ✅ | 05/12/2026 |
+| `TU07` | `IdeaFilterService.filter` | Filtro de status vazio com ideias arquivadas na lista | Oculta todas as `Arquivada` (`RN03`) | ✅ | 05/12/2026 |
+| `TU08` | `IdeaFilterService.filter` | Filtro de status = `"Arquivada"` | Retorna somente ideias `Arquivada` | ✅ | 05/12/2026 |
+| `TU09` | `IdeaFilterService.filter` | Busca case-insensitive (`"carona"`) + categoria + prioridade | Retorna apenas itens que atendem aos 3 critérios simultaneamente | ✅ | 05/12/2026 |
+| `TU10` | `IdeaModel.hasLocation` | Latitude/longitude nulas vs. preenchidas | Retorna `false` se algum for nulo; `true` se ambos presentes | ✅ | 05/12/2026 |
 
 ---
 
@@ -185,7 +185,7 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
-- **Total de Testes Unitários (JUnit):** `0 / 10` aprovados
+- **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
 - **Total de Casos por Etapa (CT-E1 a CT-E8):** `5 / 47` aprovados *(Etapa 1 concluída ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
 - **Bugs abertos:** `0`
