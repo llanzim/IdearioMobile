@@ -70,11 +70,11 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
 |---|---|---|---|---|:-:|:-:|---|
-| `CT-E2.01` | RF02 | Abrir app pela 1ª vez e fechar/reabrir 3 vezes | Exatamente 10 categorias cadastradas, sem duplicação | `ENV-01` | ⬜ | — | |
-| `CT-E2.02` | RF03, RF07 | Inserir, listar, buscar por ID e alterar ideia via DAO | Dados e datas (`created_at`, `updated_at`) gravados corretamente | `ENV-01` | ⬜ | — | |
-| `CT-E2.03` | RNF07 | Cadastrar título com aspas/SQL (`"Teste' OR '1'='1; DROP TABLE idea;--"`) | Texto salvo literalmente sem quebrar query ou tabela | `ENV-01` | ⬜ | — | |
-| `CT-E2.04` | RNF06 | Tentar buscar/excluir ID inexistente (`id = 99999`) | Retorna nulo/erro controlado sem crash | `ENV-01` | ⬜ | — | |
-| `CT-E2.05` | RF08, RF09 | Arquivar e excluir ideia pelo DAO | Status muda para `Arquivada`; exclusão remove registro do banco | `ENV-01` | ⬜ | — | |
+| `CT-E2.01` | RF02 | Abrir app pela 1ª vez e fechar/reabrir 3 vezes | Exatamente 10 categorias cadastradas, sem duplicação | `ENV-01` | ✅ | 05/12/2026 | 10 categorias confirmadas no S24 Ultra |
+| `CT-E2.02` | RF03, RF07 | Inserir, listar, buscar por ID e alterar ideia via DAO | Dados e datas (`created_at`, `updated_at`) gravados corretamente | `ENV-01` | ✅ | 05/12/2026 | CRUD e datas aprovados |
+| `CT-E2.03` | RNF07 | Cadastrar título com aspas/SQL (`"Teste' OR '1'='1; DROP TABLE idea;--"`) | Texto salvo literalmente sem quebrar query ou tabela | `ENV-01` | ✅ | 05/12/2026 | SQL parametrizado validado |
+| `CT-E2.04` | RNF06 | Tentar buscar/excluir ID inexistente (`id = 99999`) | Retorna nulo/erro controlado sem crash | `ENV-01` | ✅ | 05/12/2026 | Sem crash |
+| `CT-E2.05` | RF08, RF09 | Arquivar e excluir ideia pelo DAO | Status muda para `Arquivada`; exclusão remove registro do banco | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
 
 ---
 
@@ -186,7 +186,7 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
 - **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
-- **Total de Casos por Etapa (CT-E1 a CT-E8):** `5 / 47` aprovados *(Etapa 1 concluída ✅)*
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `10 / 47` aprovados *(Etapas 1 e 2 concluídas ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
 - **Bugs abertos:** `0`
 - **Status final da Release `v1.0.0`:** ⬜ Em preparação
