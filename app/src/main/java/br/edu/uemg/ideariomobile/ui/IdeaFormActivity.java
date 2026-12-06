@@ -9,16 +9,22 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.MediaStore;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,6 +33,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
@@ -34,6 +41,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 
 import java.io.File;
 import java.io.IOException;
@@ -80,6 +88,7 @@ public class IdeaFormActivity extends AppCompatActivity {
     private static final int ACTION_VIDEO = 2;
     private static final long GPS_TIMEOUT_MS = 6000L;
 
+    private ScrollView formScrollView;
     private EditText edtTitle;
     private EditText edtDescription;
     private Spinner spnCategory;
@@ -87,23 +96,41 @@ public class IdeaFormActivity extends AppCompatActivity {
     private Spinner spnStatus;
     private MaterialButton btnSaveIdea;
 
+    // Dock de 5 ícones
+    private TextView txtAttachmentsCount;
+    private MaterialCardView tilePhoto;
+    private MaterialCardView tileVideo;
+    private MaterialCardView tileAudio;
+    private MaterialCardView tileSketch;
+    private MaterialCardView tileLocation;
+    private TextView txtTileLocationLabel;
+
+    // Painel Gravador estilo WhatsApp
+    private LinearLayout containerVoiceRecorder;
+    private TextView txtVoiceStatus;
+    private TextView btnCloseVoicePanel;
+    private TextView txtSlideLockHint;
+    private MaterialCardView btnHoldRecordMic;
+    private LinearLayout containerLockedControls;
+    private boolean recordingLocked = false;
+    private float touchStartY = 0f;
+
+    // Prévias compactas
     private LinearLayout containerPhotoPreview;
     private ImageView imgFormPhotoPreview;
+    private TextView txtFormPhotoInfo;
+
     private LinearLayout containerVideoPreview;
     private ImageView imgFormVideoThumb;
     private TextView txtFormVideoInfo;
 
-    private MaterialButton btnRecordAudio;
-    private TextView txtRecordingTimer;
     private LinearLayout containerAudioPreview;
     private MaterialButton btnPlayAudioForm;
     private TextView txtFormAudioInfo;
 
-    private MaterialButton btnOpenSketch;
     private LinearLayout containerSketchPreview;
     private ImageView imgFormSketchPreview;
 
-    private MaterialButton btnCaptureLocation;
     private LinearLayout containerLocationPreview;
     private TextView txtFormLocationInfo;
 
@@ -144,7 +171,8 @@ public class IdeaFormActivity extends AppCompatActivity {
         public void run() {
             if (audioHelper.isRecording()) {
                 long elapsed = SystemClock.elapsedRealtime() - recordingStartMs;
-                txtRecordingTimer.setText("🔴 Gravando… " + AudioHelper.formatDuration(elapsed));
+                String prefix = recordingLocked ? "🔒 Gravando… " : "🔴 Gravando… ";
+                txtVoiceStatus.setText(prefix + AudioHelper.formatDuration(elapsed));
                 mainHandler.postDelayed(this, 500);
             }
         }
@@ -202,7 +230,7 @@ public class IdeaFormActivity extends AppCompatActivity {
     private final ActivityResultLauncher<String> audioPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
-                    startAudioRecording();
+                    openVoiceRecorderPanel();
                 } else {
                     Toast.makeText(
                             this,
@@ -294,7 +322,7 @@ public class IdeaFormActivity extends AppCompatActivity {
         setContentView(R.layout.activity_idea_form);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.formRoot), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
@@ -303,8 +331,8 @@ public class IdeaFormActivity extends AppCompatActivity {
         categoryDao = new CategoryDao(this);
         locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
 
+        formScrollView = findViewById(R.id.formScrollView);
         TextView txtHeader = findViewById(R.id.txtFormHeader);
-        TextView txtInstantBanner = findViewById(R.id.txtInstantBanner);
         MaterialButton btnCancel = findViewById(R.id.btnCancelForm);
         edtTitle = findViewById(R.id.edtTitle);
         edtDescription = findViewById(R.id.edtDescription);
@@ -313,37 +341,49 @@ public class IdeaFormActivity extends AppCompatActivity {
         spnStatus = findViewById(R.id.spnStatus);
         btnSaveIdea = findViewById(R.id.btnSaveIdea);
 
+        txtAttachmentsCount = findViewById(R.id.txtAttachmentsCount);
+        tilePhoto = findViewById(R.id.tilePhoto);
+        tileVideo = findViewById(R.id.tileVideo);
+        tileAudio = findViewById(R.id.tileAudio);
+        tileSketch = findViewById(R.id.tileSketch);
+        tileLocation = findViewById(R.id.tileLocation);
+        txtTileLocationLabel = findViewById(R.id.txtTileLocationLabel);
+
+        containerVoiceRecorder = findViewById(R.id.containerVoiceRecorder);
+        txtVoiceStatus = findViewById(R.id.txtVoiceStatus);
+        btnCloseVoicePanel = findViewById(R.id.btnCloseVoicePanel);
+        txtSlideLockHint = findViewById(R.id.txtSlideLockHint);
+        btnHoldRecordMic = findViewById(R.id.btnHoldRecordMic);
+        containerLockedControls = findViewById(R.id.containerLockedControls);
+        MaterialButton btnCancelLockedVoice = findViewById(R.id.btnCancelLockedVoice);
+        MaterialButton btnFinishLockedVoice = findViewById(R.id.btnFinishLockedVoice);
+
         containerPhotoPreview = findViewById(R.id.containerPhotoPreview);
         imgFormPhotoPreview = findViewById(R.id.imgFormPhotoPreview);
+        txtFormPhotoInfo = findViewById(R.id.txtFormPhotoInfo);
+
         containerVideoPreview = findViewById(R.id.containerVideoPreview);
         imgFormVideoThumb = findViewById(R.id.imgFormVideoThumb);
         txtFormVideoInfo = findViewById(R.id.txtFormVideoInfo);
 
-        btnRecordAudio = findViewById(R.id.btnRecordAudio);
-        txtRecordingTimer = findViewById(R.id.txtRecordingTimer);
         containerAudioPreview = findViewById(R.id.containerAudioPreview);
         btnPlayAudioForm = findViewById(R.id.btnPlayAudioForm);
         txtFormAudioInfo = findViewById(R.id.txtFormAudioInfo);
 
-        btnOpenSketch = findViewById(R.id.btnOpenSketch);
         containerSketchPreview = findViewById(R.id.containerSketchPreview);
         imgFormSketchPreview = findViewById(R.id.imgFormSketchPreview);
 
-        btnCaptureLocation = findViewById(R.id.btnCaptureLocation);
         containerLocationPreview = findViewById(R.id.containerLocationPreview);
         txtFormLocationInfo = findViewById(R.id.txtFormLocationInfo);
 
-        MaterialButton btnTakePhoto = findViewById(R.id.btnTakePhoto);
-        MaterialButton btnPickPhoto = findViewById(R.id.btnPickPhoto);
         MaterialButton btnRemovePhoto = findViewById(R.id.btnRemovePhoto);
-        MaterialButton btnRecordVideo = findViewById(R.id.btnRecordVideo);
-        MaterialButton btnPickVideo = findViewById(R.id.btnPickVideo);
         MaterialButton btnRemoveVideo = findViewById(R.id.btnRemoveVideo);
         MaterialButton btnRemoveAudio = findViewById(R.id.btnRemoveAudio);
         MaterialButton btnRemoveSketch = findViewById(R.id.btnRemoveSketch);
         MaterialButton btnRemoveLocation = findViewById(R.id.btnRemoveLocation);
 
         setupSpinners();
+        setupVoiceRecorderTouch();
 
         long ideaId = getIntent().getLongExtra(EXTRA_IDEA_ID, -1L);
         boolean instantMode = getIntent().getBooleanExtra(EXTRA_INSTANT_MODE, false);
@@ -366,14 +406,11 @@ public class IdeaFormActivity extends AppCompatActivity {
                 populateForm(editingIdea);
             }
         } else if (instantMode) {
-            txtHeader.setText(R.string.title_instant_idea);
-            txtInstantBanner.setVisibility(View.VISIBLE);
             if (savedInstanceState == null) {
                 edtTitle.requestFocus();
             }
         }
 
-        // Restaura anexos caso o usuário tenha girado a tela
         if (savedInstanceState != null) {
             currentPhotoPath = savedInstanceState.getString(STATE_PHOTO_PATH);
             currentVideoPath = savedInstanceState.getString(STATE_VIDEO_PATH);
@@ -404,32 +441,33 @@ public class IdeaFormActivity extends AppCompatActivity {
         btnCancel.setOnClickListener(v -> finish());
         btnSaveIdea.setOnClickListener(v -> saveIdea());
 
-        btnTakePhoto.setOnClickListener(v -> requestCameraAndRun(ACTION_PHOTO));
-        btnRecordVideo.setOnClickListener(v -> requestCameraAndRun(ACTION_VIDEO));
-
-        btnPickPhoto.setOnClickListener(v -> {
-            Intent intent = new Intent(this, MediaGalleryActivity.class);
-            intent.putExtra(MediaGalleryActivity.EXTRA_MEDIA_TYPE, MediaFileHelper.TYPE_PHOTO);
-            pickPhotoLauncher.launch(intent);
+        // Cliques do Dock de 5 ícones
+        tilePhoto.setOnClickListener(v -> showPhotoSourceDialog());
+        tileVideo.setOnClickListener(v -> showVideoSourceDialog());
+        tileAudio.setOnClickListener(v -> onVoiceTileClicked());
+        tileSketch.setOnClickListener(v -> {
+            Intent intent = new Intent(this, SketchActivity.class);
+            if (MediaFileHelper.isValidFile(currentSketchPath)) {
+                intent.putExtra(SketchActivity.EXTRA_CURRENT_SKETCH, currentSketchPath);
+            }
+            sketchLauncher.launch(intent);
         });
+        tileLocation.setOnClickListener(v -> onCaptureLocationClicked());
 
-        btnPickVideo.setOnClickListener(v -> {
-            Intent intent = new Intent(this, MediaGalleryActivity.class);
-            intent.putExtra(MediaGalleryActivity.EXTRA_MEDIA_TYPE, MediaFileHelper.TYPE_VIDEO);
-            pickVideoLauncher.launch(intent);
-        });
+        // Controles do painel gravador de voz
+        btnCloseVoicePanel.setOnClickListener(v -> closeVoiceRecorderPanel(true));
+        btnCancelLockedVoice.setOnClickListener(v -> closeVoiceRecorderPanel(true));
+        btnFinishLockedVoice.setOnClickListener(v -> stopAudioRecording());
 
+        // Remover anexos
         btnRemovePhoto.setOnClickListener(v -> {
             currentPhotoPath = null;
             updateMediaPreviews();
         });
-
         btnRemoveVideo.setOnClickListener(v -> {
             currentVideoPath = null;
             updateMediaPreviews();
         });
-
-        btnRecordAudio.setOnClickListener(v -> onRecordAudioClicked());
         btnPlayAudioForm.setOnClickListener(v -> toggleFormAudioPlayback());
         btnRemoveAudio.setOnClickListener(v -> {
             audioHelper.stopPlayback();
@@ -437,21 +475,10 @@ public class IdeaFormActivity extends AppCompatActivity {
             currentAudioPath = null;
             updateMediaPreviews();
         });
-
-        btnOpenSketch.setOnClickListener(v -> {
-            Intent intent = new Intent(this, SketchActivity.class);
-            if (MediaFileHelper.isValidFile(currentSketchPath)) {
-                intent.putExtra(SketchActivity.EXTRA_CURRENT_SKETCH, currentSketchPath);
-            }
-            sketchLauncher.launch(intent);
-        });
-
         btnRemoveSketch.setOnClickListener(v -> {
             currentSketchPath = null;
             updateMediaPreviews();
         });
-
-        btnCaptureLocation.setOnClickListener(v -> onCaptureLocationClicked());
         btnRemoveLocation.setOnClickListener(v -> {
             stopLocationUpdates();
             currentLatitude = null;
@@ -459,6 +486,205 @@ public class IdeaFormActivity extends AppCompatActivity {
             currentLocationName = null;
             updateMediaPreviews();
         });
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private void setupVoiceRecorderTouch() {
+        final float lockThresholdPx = 56f * getResources().getDisplayMetrics().density;
+
+        btnHoldRecordMic.setOnTouchListener((v, event) -> {
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    if (formScrollView != null) {
+                        formScrollView.requestDisallowInterceptTouchEvent(true);
+                    }
+                    touchStartY = event.getRawY();
+                    recordingLocked = false;
+                    vibratePulse(30);
+                    if (startAudioRecording()) {
+                        btnHoldRecordMic.setScaleX(1.16f);
+                        btnHoldRecordMic.setScaleY(1.16f);
+                        txtSlideLockHint.setText("⬆️ Continue segurando ou arraste pra cima 🔒");
+                    }
+                    return true;
+
+                case MotionEvent.ACTION_MOVE:
+                    if (audioHelper.isRecording() && !recordingLocked) {
+                        float deltaY = touchStartY - event.getRawY();
+                        if (deltaY > 0f) {
+                            float clamped = Math.min(deltaY, lockThresholdPx);
+                            btnHoldRecordMic.setTranslationY(-clamped * 0.55f);
+                            if (deltaY >= lockThresholdPx) {
+                                lockAudioRecording();
+                            }
+                        } else {
+                            btnHoldRecordMic.setTranslationY(0f);
+                        }
+                    }
+                    return true;
+
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (formScrollView != null) {
+                        formScrollView.requestDisallowInterceptTouchEvent(false);
+                    }
+                    btnHoldRecordMic.setScaleX(1.0f);
+                    btnHoldRecordMic.setScaleY(1.0f);
+                    btnHoldRecordMic.setTranslationY(0f);
+
+                    if (audioHelper.isRecording() && !recordingLocked) {
+                        stopAudioRecording();
+                    }
+                    return true;
+
+                default:
+                    return false;
+            }
+        });
+    }
+
+    private void onVoiceTileClicked() {
+        if (containerVoiceRecorder.getVisibility() == View.VISIBLE && !audioHelper.isRecording()) {
+            closeVoiceRecorderPanel(false);
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED) {
+            openVoiceRecorderPanel();
+        } else {
+            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+        }
+    }
+
+    private void openVoiceRecorderPanel() {
+        audioHelper.stopPlayback();
+        btnPlayAudioForm.setText("▶ Ouvir");
+        recordingLocked = false;
+        resetVoicePanelVisuals();
+        containerVoiceRecorder.setVisibility(View.VISIBLE);
+        applyTileHighlight(tileAudio, true, R.color.accent_pink);
+    }
+
+    private void closeVoiceRecorderPanel(boolean cancelActiveRecording) {
+        mainHandler.removeCallbacks(timerRunnable);
+        if (cancelActiveRecording && audioHelper.isRecording()) {
+            audioHelper.cancelRecording();
+            Toast.makeText(this, "Gravação cancelada.", Toast.LENGTH_SHORT).show();
+        }
+        recordingLocked = false;
+        resetVoicePanelVisuals();
+        containerVoiceRecorder.setVisibility(View.GONE);
+        updateMediaPreviews();
+    }
+
+    private void resetVoicePanelVisuals() {
+        txtVoiceStatus.setText("Segure o microfone para gravar");
+        txtSlideLockHint.setText("⬆️ Arraste para cima para travar 🔒");
+        txtSlideLockHint.setVisibility(View.VISIBLE);
+        btnCloseVoicePanel.setVisibility(View.VISIBLE);
+        btnHoldRecordMic.setVisibility(View.VISIBLE);
+        btnHoldRecordMic.setScaleX(1.0f);
+        btnHoldRecordMic.setScaleY(1.0f);
+        btnHoldRecordMic.setTranslationY(0f);
+        containerLockedControls.setVisibility(View.GONE);
+    }
+
+    private boolean startAudioRecording() {
+        btnPlayAudioForm.setText("▶ Ouvir");
+        if (audioHelper.startRecording(this)) {
+            recordingStartMs = SystemClock.elapsedRealtime();
+            txtVoiceStatus.setText("🔴 Gravando… 00:00");
+            btnCloseVoicePanel.setVisibility(View.GONE);
+            applyTileHighlight(tileAudio, true, R.color.accent_pink);
+            mainHandler.post(timerRunnable);
+            return true;
+        }
+        Toast.makeText(this, "Não foi possível iniciar a gravação de voz.", Toast.LENGTH_SHORT).show();
+        return false;
+    }
+
+    private void lockAudioRecording() {
+        recordingLocked = true;
+        vibratePulse(45);
+        btnHoldRecordMic.setScaleX(1.0f);
+        btnHoldRecordMic.setScaleY(1.0f);
+        btnHoldRecordMic.setTranslationY(0f);
+        btnHoldRecordMic.setVisibility(View.GONE);
+        txtSlideLockHint.setText("Gravação travada — pode soltar o dedo");
+        containerLockedControls.setVisibility(View.VISIBLE);
+    }
+
+    private void stopAudioRecording() {
+        mainHandler.removeCallbacks(timerRunnable);
+        String savedPath = audioHelper.stopRecording();
+        recordingLocked = false;
+        resetVoicePanelVisuals();
+        containerVoiceRecorder.setVisibility(View.GONE);
+
+        if (savedPath != null) {
+            sessionAudioPaths.add(savedPath);
+            currentAudioPath = savedPath;
+            updateMediaPreviews();
+            Toast.makeText(this, "Nota de voz gravada!", Toast.LENGTH_SHORT).show();
+        } else {
+            updateMediaPreviews();
+            Toast.makeText(this, "Segure por pelo menos 1 segundo para gravar.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void vibratePulse(long durationMs) {
+        try {
+            Vibrator vibrator;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                VibratorManager vm = (VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE);
+                vibrator = vm != null ? vm.getDefaultVibrator() : null;
+            } else {
+                vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            }
+            if (vibrator != null && vibrator.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(durationMs, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    vibrator.vibrate(durationMs);
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    private void showPhotoSourceDialog() {
+        String[] options = {"📷 Tirar nova foto", "🖼️ Escolher da Galeria"};
+        new AlertDialog.Builder(this)
+                .setTitle("Anexar foto")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        requestCameraAndRun(ACTION_PHOTO);
+                    } else {
+                        Intent intent = new Intent(this, MediaGalleryActivity.class);
+                        intent.putExtra(MediaGalleryActivity.EXTRA_MEDIA_TYPE, MediaFileHelper.TYPE_PHOTO);
+                        pickPhotoLauncher.launch(intent);
+                    }
+                })
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show();
+    }
+
+    private void showVideoSourceDialog() {
+        String[] options = {"🎬 Gravar novo vídeo", "🎞️ Escolher da Galeria"};
+        new AlertDialog.Builder(this)
+                .setTitle("Anexar vídeo")
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        requestCameraAndRun(ACTION_VIDEO);
+                    } else {
+                        Intent intent = new Intent(this, MediaGalleryActivity.class);
+                        intent.putExtra(MediaGalleryActivity.EXTRA_MEDIA_TYPE, MediaFileHelper.TYPE_VIDEO);
+                        pickVideoLauncher.launch(intent);
+                    }
+                })
+                .setNegativeButton(R.string.btn_cancel, null)
+                .show();
     }
 
     @Override
@@ -487,7 +713,6 @@ public class IdeaFormActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        // RNF04 / CT-E7.06: libera o GPS sempre que a tela perde foco
         stopLocationUpdates();
     }
 
@@ -497,7 +722,9 @@ public class IdeaFormActivity extends AppCompatActivity {
         mainHandler.removeCallbacks(timerRunnable);
         if (audioHelper.isRecording()) {
             audioHelper.cancelRecording();
-            resetRecordingUi();
+            recordingLocked = false;
+            resetVoicePanelVisuals();
+            containerVoiceRecorder.setVisibility(View.GONE);
         }
         audioHelper.stopPlayback();
         btnPlayAudioForm.setText("▶ Ouvir");
@@ -528,6 +755,9 @@ public class IdeaFormActivity extends AppCompatActivity {
     }
 
     private void onCaptureLocationClicked() {
+        if (requestingLocation) {
+            return;
+        }
         if (hasLocationPermission()) {
             startLocationCapture();
         } else {
@@ -565,8 +795,7 @@ public class IdeaFormActivity extends AppCompatActivity {
 
         stopLocationUpdates();
         requestingLocation = true;
-        btnCaptureLocation.setEnabled(false);
-        btnCaptureLocation.setText("📍 Buscando sinal de GPS…");
+        txtTileLocationLabel.setText("…");
 
         try {
             if (gpsEnabled) {
@@ -595,11 +824,8 @@ public class IdeaFormActivity extends AppCompatActivity {
             }
         }
         requestingLocation = false;
-        if (btnCaptureLocation != null) {
-            btnCaptureLocation.setEnabled(true);
-            btnCaptureLocation.setText(currentLatitude != null
-                    ? "📍 Atualizar localização (GPS)"
-                    : "📍 Capturar localização (GPS)");
+        if (txtTileLocationLabel != null) {
+            txtTileLocationLabel.setText("GPS");
         }
     }
 
@@ -638,7 +864,6 @@ public class IdeaFormActivity extends AppCompatActivity {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
-            // Só atualiza se o usuário não removeu a localização enquanto buscava
             if (currentLatitude != null && currentLongitude != null) {
                 currentLocationName = locationName;
                 updateMediaPreviews();
@@ -649,51 +874,6 @@ public class IdeaFormActivity extends AppCompatActivity {
                 }
             }
         });
-    }
-
-    private void onRecordAudioClicked() {
-        if (audioHelper.isRecording()) {
-            stopAudioRecording();
-            return;
-        }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-                == PackageManager.PERMISSION_GRANTED) {
-            startAudioRecording();
-        } else {
-            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
-        }
-    }
-
-    private void startAudioRecording() {
-        btnPlayAudioForm.setText("▶ Ouvir");
-        if (audioHelper.startRecording(this)) {
-            recordingStartMs = SystemClock.elapsedRealtime();
-            btnRecordAudio.setText("⏹ Parar gravação");
-            txtRecordingTimer.setText("🔴 Gravando… 00:00");
-            txtRecordingTimer.setVisibility(View.VISIBLE);
-            mainHandler.post(timerRunnable);
-        } else {
-            Toast.makeText(this, "Não foi possível iniciar a gravação de voz.", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void stopAudioRecording() {
-        mainHandler.removeCallbacks(timerRunnable);
-        String savedPath = audioHelper.stopRecording();
-        resetRecordingUi();
-        if (savedPath != null) {
-            sessionAudioPaths.add(savedPath);
-            currentAudioPath = savedPath;
-            updateMediaPreviews();
-            Toast.makeText(this, "Nota de voz gravada!", Toast.LENGTH_SHORT).show();
-        } else {
-            Toast.makeText(this, "Gravação muito curta ou cancelada.", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void resetRecordingUi() {
-        btnRecordAudio.setText("🎙️ Gravar nota de voz");
-        txtRecordingTimer.setVisibility(View.GONE);
     }
 
     private void toggleFormAudioPlayback() {
@@ -755,7 +935,7 @@ public class IdeaFormActivity extends AppCompatActivity {
             intent.putExtra(MediaStore.EXTRA_OUTPUT, photoUri);
             intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             takePhotoLauncher.launch(intent);
-        } catch (IOException | SecurityException e) {
+        } catch (IOException | RuntimeException e) {
             Toast.makeText(this, "Erro ao preparar arquivo de foto.", Toast.LENGTH_SHORT).show();
         }
     }
@@ -774,18 +954,34 @@ public class IdeaFormActivity extends AppCompatActivity {
             intent.putExtra(MediaStore.EXTRA_DURATION_LIMIT, 30);
             intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
             recordVideoLauncher.launch(intent);
-        } catch (IOException | SecurityException e) {
+        } catch (IOException | RuntimeException e) {
             Toast.makeText(this, "Erro ao preparar arquivo de vídeo.", Toast.LENGTH_SHORT).show();
         }
     }
 
+    private void applyTileHighlight(MaterialCardView tile, boolean active, int accentColorRes) {
+        float density = getResources().getDisplayMetrics().density;
+        int strokePx = Math.round((active ? 2f : 1f) * density);
+        int color = ContextCompat.getColor(this, active ? accentColorRes : R.color.border_subtle);
+        tile.setStrokeWidth(strokePx);
+        tile.setStrokeColor(color);
+    }
+
     private void updateMediaPreviews() {
-        if (MediaFileHelper.isValidFile(currentPhotoPath)) {
-            Bitmap bitmap = MediaFileHelper.decodeSampledBitmap(currentPhotoPath, 900, 900);
+        int count = 0;
+
+        // Foto
+        boolean hasPhoto = MediaFileHelper.isValidFile(currentPhotoPath);
+        if (hasPhoto) {
+            Bitmap bitmap = MediaFileHelper.decodeSampledBitmap(currentPhotoPath, 240, 240);
             if (bitmap != null) {
+                File photoFile = new File(currentPhotoPath);
                 imgFormPhotoPreview.setImageBitmap(bitmap);
+                txtFormPhotoInfo.setText("📷 Foto anexada\n" + MediaFileHelper.formatFileSize(photoFile.length()));
                 containerPhotoPreview.setVisibility(View.VISIBLE);
+                count++;
             } else {
+                hasPhoto = false;
                 imgFormPhotoPreview.setImageDrawable(null);
                 containerPhotoPreview.setVisibility(View.GONE);
             }
@@ -793,47 +989,60 @@ public class IdeaFormActivity extends AppCompatActivity {
             imgFormPhotoPreview.setImageDrawable(null);
             containerPhotoPreview.setVisibility(View.GONE);
         }
+        applyTileHighlight(tilePhoto, hasPhoto, R.color.accent_cyan);
 
-        if (MediaFileHelper.isValidFile(currentVideoPath)) {
+        // Vídeo
+        boolean hasVideo = MediaFileHelper.isValidFile(currentVideoPath);
+        if (hasVideo) {
             File videoFile = new File(currentVideoPath);
             Bitmap thumb = MediaFileHelper.decodeVideoThumbnail(currentVideoPath, 200);
             imgFormVideoThumb.setImageBitmap(thumb);
-            txtFormVideoInfo.setText(videoFile.getName() + "\n"
-                    + MediaFileHelper.formatFileSize(videoFile.length()));
+            txtFormVideoInfo.setText("🎬 Vídeo anexado\n" + MediaFileHelper.formatFileSize(videoFile.length()));
             containerVideoPreview.setVisibility(View.VISIBLE);
+            count++;
         } else {
             imgFormVideoThumb.setImageDrawable(null);
             containerVideoPreview.setVisibility(View.GONE);
         }
+        applyTileHighlight(tileVideo, hasVideo, R.color.accent_violet);
 
-        if (MediaFileHelper.isValidFile(currentAudioPath)) {
+        // Nota de voz
+        boolean hasAudio = MediaFileHelper.isValidFile(currentAudioPath);
+        if (hasAudio) {
             File audioFile = new File(currentAudioPath);
             long durationMs = AudioHelper.getAudioDurationMillis(currentAudioPath);
             txtFormAudioInfo.setText("Nota de voz (" + AudioHelper.formatDuration(durationMs) + ")\n"
                     + MediaFileHelper.formatFileSize(audioFile.length()));
             containerAudioPreview.setVisibility(View.VISIBLE);
+            count++;
         } else {
             containerAudioPreview.setVisibility(View.GONE);
         }
+        boolean panelOpen = containerVoiceRecorder.getVisibility() == View.VISIBLE;
+        applyTileHighlight(tileAudio, hasAudio || audioHelper.isRecording() || panelOpen, R.color.accent_pink);
 
-        if (MediaFileHelper.isValidFile(currentSketchPath)) {
-            Bitmap sketchBmp = MediaFileHelper.decodeSampledBitmap(currentSketchPath, 900, 900);
+        // Rascunho
+        boolean hasSketch = MediaFileHelper.isValidFile(currentSketchPath);
+        if (hasSketch) {
+            Bitmap sketchBmp = MediaFileHelper.decodeSampledBitmap(currentSketchPath, 240, 240);
             if (sketchBmp != null) {
                 imgFormSketchPreview.setImageBitmap(sketchBmp);
                 containerSketchPreview.setVisibility(View.VISIBLE);
-                btnOpenSketch.setText("🎨 Editar rascunho");
+                count++;
             } else {
+                hasSketch = false;
                 imgFormSketchPreview.setImageDrawable(null);
                 containerSketchPreview.setVisibility(View.GONE);
-                btnOpenSketch.setText("🎨 Desenhar rascunho");
             }
         } else {
             imgFormSketchPreview.setImageDrawable(null);
             containerSketchPreview.setVisibility(View.GONE);
-            btnOpenSketch.setText("🎨 Desenhar rascunho");
         }
+        applyTileHighlight(tileSketch, hasSketch, R.color.accent_cyan);
 
-        if (currentLatitude != null && currentLongitude != null) {
+        // GPS
+        boolean hasLocation = currentLatitude != null && currentLongitude != null;
+        if (hasLocation) {
             String coords = GeocodingHelper.formatCoordinates(currentLatitude, currentLongitude);
             String label = (currentLocationName != null && !currentLocationName.trim().isEmpty())
                     ? currentLocationName
@@ -844,14 +1053,18 @@ public class IdeaFormActivity extends AppCompatActivity {
                 txtFormLocationInfo.setText("📍 " + label + "\n" + coords);
             }
             containerLocationPreview.setVisibility(View.VISIBLE);
-            if (!requestingLocation) {
-                btnCaptureLocation.setText("📍 Atualizar localização (GPS)");
-            }
+            count++;
         } else {
             containerLocationPreview.setVisibility(View.GONE);
-            if (!requestingLocation) {
-                btnCaptureLocation.setText("📍 Capturar localização (GPS)");
-            }
+        }
+        applyTileHighlight(tileLocation, hasLocation, R.color.status_success);
+
+        if (count == 0) {
+            txtAttachmentsCount.setText("Nenhum anexo");
+        } else if (count == 1) {
+            txtAttachmentsCount.setText("1 anexado");
+        } else {
+            txtAttachmentsCount.setText(count + " anexados");
         }
     }
 

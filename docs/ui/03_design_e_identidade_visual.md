@@ -22,7 +22,7 @@ A identidade visual do **Ideário Mobile** evolui o DNA do projeto original de P
 
 ## 2. Logo Oficial — *Cristal Branco*
 
-![Logo Oficial Ideário Mobile — Cristal Branco](./logo-crystal-white.jpg)
+<img src="./logo-crystal-white.jpg" alt="Logo Oficial Ideário Mobile — Cristal Branco" width="140" />
 
 ### 2.1 Anatomia e Significado do Símbolo
 - **Base Cristal Branco (`#F8FAFF`):** garante destaque imediato tanto em telas iniciais claras quanto escuras do Android, transmitindo limpeza e foco.
@@ -156,47 +156,48 @@ O aplicativo suporta nativamente **dois temas completos**, acompanhando a config
 
 - **Família tipográfica:** Roboto (fonte nativa Android Material Design — zero dependência externa e renderização ótima).
 - **Escala tipográfica (`sp`):**
-  - **Título de marca / KPI numérico:** `22sp`–`24sp`, Bold (`sans-serif-medium` / `bold`)
-  - **Título de tela:** `18sp`–`20sp`, Bold
-  - **Título de card / seção:** `15sp`–`16sp`, SemiBold/Bold
-  - **Corpo de texto / inputs:** `14sp`, Regular
-  - **Badges, datas e rótulos:** `12sp`, Medium (mínimo para garantir legibilidade)
+    - **Título de marca / KPI numérico:** `22sp`–`24sp`, Bold (`sans-serif-medium` / `bold`)
+    - **Título de tela:** `18sp`–`20sp`, Bold
+    - **Título de card / seção:** `15sp`–`16sp`, SemiBold/Bold
+    - **Corpo de texto / inputs:** `14sp`, Regular
+    - **Badges, datas e rótulos:** `12sp`, Medium (mínimo para garantir legibilidade)
 - **Sistema de espaçamento (base `4dp`):**
-  - Margem lateral padrão das telas: `16dp`
-  - Padding interno dos cards: `14dp`–`16dp`
-  - Espaçamento entre cards: `12dp`
+    - Margem lateral padrão das telas: `16dp`
+    - Padding interno dos cards: `14dp`–`16dp`
+    - Espaçamento entre cards: `12dp`
 - **Raios de borda (`cornerRadius`):**
-  - Cards principais e banners: `16dp`
-  - Botões, inputs e `Spinner`: `12dp`
-  - Badges (pílula): `999dp`
+    - Cards principais e banners: `16dp`
+    - Botões, inputs e `Spinner`: `12dp`
+    - Badges (pílula): `999dp`
 - **Alvo de toque mínimo:** `48dp × 48dp` em todos os botões, ícones clicáveis e itens de navegação (acessibilidade Android).
 
 ---
 
 ## 5. Padronização dos Componentes de Interface
 
-1. **Barra Superior (`TopBar`):** exibe a logo *Cristal Branco* + marca `Ideário.` na tela inicial (ou botão Voltar nas telas internas), botão de alternância de tema (`☀️`/`🌙`) e CTA principal (`+ Nova`).
-2. **Banner de Ideia Instantânea:** faixa interativa destacando o recurso do giroscópio no Dashboard e o modo de captura rápida quando aberto por gesto no Formulário.
-3. **Cards de Métricas (KPI):** grid `2 × 2` com número em destaque nas 4 cores da marca (`accent_cyan` Total, `accent_violet` Desenvolvendo, `status_success` Concluídas, `accent_pink` Alta prioridade).
-4. **Card de Ideia (Listagem e Recentes):** título em negrito, ícones discretos de anexos presentes (`📷` foto, `🎥` vídeo, `🎙️` voz, `🎨` rascunho, `📍` GPS), badges em pílula e barra inferior de ações rápidas.
-5. **Painel Multimídia (Formulário):** grade de botões de estado dual (neutro quando vazio, destaque verde com check `✓` e duração/local quando preenchido) para Foto, Vídeo, Voz, Rascunho e GPS.
-6. **Players Embutidos (Detalhes):**
-   - **Foto:** miniatura com escala segura (`centerCrop`) e nome do arquivo;
-   - **Vídeo:** bloco com `VideoView` + controles (`MediaController`);
-   - **Nota de voz:** barra horizontal compacta com botão Play/Pause e progresso;
-   - **Rascunho:** prévia em fundo branco para fidelidade das cores desenhadas no `ViewCanvas`.
-7. **Navegação Inferior (`BottomNavigationView`):** 3 destinos principais — **Início (Dashboard)**, **Ideias** e **Mapa**.
+1. **Barra Superior (`TopBar`):** exibe a logo *Cristal Branco* + marca `Ideário.` e o botão de alternância de tema (`☀️`/`🌙`) na tela inicial (ou botão Voltar nas telas internas), com suporte completo a `displayCutout()` em modo paisagem.
+2. **Banner de Nova Ideia:** faixa Nebulosa interativa no topo do Dashboard (`✨ + Nova Ideia (toque aqui ou agite o celular)`), unificando a criação rápida por toque ou gesto do giroscópio (com vibração tátil suave).
+3. **Cards de Métricas (KPI):** grid `2 × 2` com número em destaque nas 4 cores da marca (`accent_cyan` Total, `accent_violet` Em andamento, `status_success` Concluídas, `accent_pink` Alta prioridade).
+4. **Card de Ideia (Listagem e Recentes):** título em negrito, ícones espaçados de anexos presentes (`📷` foto, `🎥` vídeo, `🎙️` voz, `🎨` rascunho, `📍` GPS) e badges em pílula.
+5. **Dock de Anexos (Formulário):** faixa compacta de **5 ícones** (`Foto`, `Vídeo`, `Voz`, `Traço`, `GPS`) com borda colorida ativa apenas quando anexado, gravador de voz estilo WhatsApp (segurar / arrastar para travar 🔒) e prévias compactas exibidas apenas para os itens anexados.
+6. **Players Embutidos e Mídias (Detalhes):**
+    - **Foto:** visualização com correção automática de orientação EXIF (`fitCenter`);
+    - **Vídeo:** bloco com `VideoView`, `MediaController` e botão Reproduzir/Pausar;
+    - **Nota de voz:** player compacto com `SeekBar`, tempo decorrido/total e botão Ouvir/Pausar;
+    - **Rascunho:** prévia em superfície branca (`#FFFFFF`) para fidelidade das cores desenhadas no `SketchCanvasView` em ambos os temas;
+    - **Notificação:** ícone monocromático vetorial da lâmpada com broto (`res/drawable/ic_stat_ideario.xml`) na barra de status.
+7. **Navegação Inferior:** 3 destinos principais — **🏠 Início (Dashboard)**, **💡 Ideias** e **🗺️ Mapa**.
 8. **Feedback, Estados Vazios e Erros:**
-   - **Estado vazio:** ícone centralizado + mensagem objetiva + sugestão de próxima ação;
-   - **Confirmações críticas:** `AlertDialog` com tema sincronizado (claro/escuro) para Arquivar e Excluir;
-   - **Erros e validações:** `setError()` inline nos campos + `Toast` amigável em falhas de permissão, mídia ou rede.
+    - **Estado vazio:** mensagem objetiva sugerindo a próxima ação;
+    - **Confirmações críticas:** `AlertDialog` com tema sincronizado (claro/escuro) para Arquivar, Excluir e seleção de origem de mídia;
+    - **Erros e validações:** `setError()` inline nos campos + `Toast` amigável em falhas de permissão, mídia ou rede.
 
 ---
 
 ## 6. Protótipo Interativo de Referência
 
-Todas as diretrizes deste documento (incluindo alternância em tempo real entre **Nebulosa Cristal** e **Nebulosa Neon**, logo *Cristal Branco*, *Ideia Instantânea* no giroscópio e player de vídeo) estão demonstradas no protótipo navegável:
-- `prototipo_ideario_android.html` (v2 — Sistema Nebulosa).
+As diretrizes visuais deste documento (Sistema Nebulosa Claro/Escuro e logo *Cristal Branco*) estão demonstradas no protótipo navegável publicado via GitHub Pages:
+- `docs/ui/prototypes/prototipo_ideario_android.html` (v2 — Sistema Nebulosa).
 
 > [!NOTE]
-> Este artefato corresponde a `docs/ui/03-design-system-and-brand.md` no repositório do projeto e serve de guia direto para a criação de `colors.xml`, `themes.xml`, `drawables` e `mipmaps` no Android Studio.
+> Este artefato corresponde a `docs/ui/03_design_e_identidade_visual.md` no repositório do projeto e documenta os recursos `colors.xml`, `themes.xml`, `drawables` e `mipmaps` da versão `v1.0.0`.

@@ -63,6 +63,7 @@ flowchart TD
 
 ```text
 app/src/main/java/br/edu/uemg/ideariomobile/
+├── MainActivity.java             # Dashboard + Giroscópio (vibração suave) + toggle tema
 ├── model/
 │   ├── CategoryModel.java        # Entidade Category (Serializable)
 │   ├── IdeaModel.java            # Entidade Idea + anexos + sync (Serializable)
@@ -72,28 +73,29 @@ app/src/main/java/br/edu/uemg/ideariomobile/
 ├── dao/
 │   ├── DatabaseHelper.java       # SQLiteOpenHelper (DDL, PRAGMA FK, seed 10 categorias)
 │   ├── CategoryDao.java          # Consultas parametrizadas de categorias
-│   └── IdeaDao.java              # CRUD, arquivamento, métricas Dashboard e filtros SQL
+│   └── IdeaDao.java              # CRUD, arquivamento, updateLocationName e métricas Dashboard
 ├── service/
 │   └── IdeaFilterService.java    # Regras puras (RN01–RN03, filtros) cobertas por JUnit
 ├── canvas/
-│   ├── BrushStyle.java           # Fábrica de Paint (paleta Nebulosa)
-│   ├── StrokePath.java           # Par Path + Paint para múltiplos traços
-│   └── SketchCanvasView.java     # View customizada (Path.quadTo + export PNG)
+│   ├── StrokePath.java           # Par Path + Paint para múltiplos traços independentes
+│   └── SketchCanvasView.java     # View customizada (Path.quadTo, 5 cores, 3 espessuras, PNG)
 ├── utils/
 │   ├── ThemeHelper.java          # Alternância Claro/Escuro (SharedPreferences + AppCompatDelegate)
-│   ├── GyroscopeHelper.java      # TYPE_GYROSCOPE + fallback ACCELEROMETER + cooldown
-│   ├── NotificationHelper.java   # NotificationChannel + BigTextStyle + PendingIntent
-│   ├── GeocodingHelper.java      # Consulta HTTPS Nominatim fora da Main Thread
-│   ├── MediaFileHelper.java      # FileProvider, criação/limpeza segura de mídia e Bitmap
-│   └── PermissionHelper.java     # Verificação centralizada de permissões por SDK
+│   ├── DateFormatHelper.java     # Formatação dd/MM/yyyy HH:mm
+│   ├── BadgeStyleHelper.java     # Aplicação dinâmica de cores semânticas nos badges
+│   ├── MediaFileHelper.java      # FileProvider, importação PickVisualMedia, EXIF, thumbs e limpeza
+│   ├── AudioHelper.java          # MediaRecorder (.m4a) + MediaPlayer + liberação segura
+│   ├── GeocodingHelper.java      # Consulta HTTPS Nominatim fora da Main Thread + fallback
+│   ├── GyroscopeHelper.java      # TYPE_GYROSCOPE + fallback ACCELEROMETER + cooldown 3s (JUnit)
+│   ├── NotificationHelper.java   # NotificationChannel + AlarmManager + BigTextStyle + PendingIntent
+│   └── ReminderReceiver.java     # BroadcastReceiver (exported="false") para lembretes agendados
 └── ui/
-    ├── MainActivity.java         # Dashboard + Giroscópio (Ideia Instantânea) + toggle tema
-    ├── IdeaListActivity.java     # Busca, filtros, ListView + ContextMenu
+    ├── IdeaListActivity.java     # Busca, filtros combinados, ListView + ContextMenu
     ├── IdeaAdapter.java          # Adapter customizado com badges e ícones de anexos
-    ├── IdeaDetailActivity.java   # Ficha completa + Foto + VideoView + Audio + Mapa + Lembrete
-    ├── IdeaFormActivity.java     # Cadastro/Edição + Modo Ideia Instantânea + 5 capturas
+    ├── IdeaDetailActivity.java   # Ficha completa + Foto/Vídeo/Áudio/Rascunho/GPS + Agendar lembrete
+    ├── IdeaFormActivity.java     # Cadastro/Edição + Dock 5 ícones + gravador estilo WhatsApp
     ├── SketchActivity.java       # Tela do Quadro de Rascunho (SketchCanvasView)
-    ├── MediaGalleryActivity.java # Galeria interna (.jpg e .mp4 válidos)
+    ├── MediaGalleryActivity.java # Galeria interna com miniaturas + Galeria do aparelho
     └── IdeaMapActivity.java      # Mapa interativo osmdroid com marcadores clicáveis
 ```
 
@@ -354,7 +356,8 @@ Todos os arquivos gerados pelo usuário ficam isolados no diretório privado ext
 
 **Declaração segura no `AndroidManifest.xml`:**
 - `<provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.fileprovider" android:exported="false" android:grantUriPermissions="true"> ... </provider>`
-- Todas as `Activities` secundárias declaradas com `android:exported="false"`; somente `MainActivity` possui `android:exported="true"` (`LAUNCHER`).
+- `<receiver android:name=".utils.ReminderReceiver" android:exported="false" />`
+- Todas as `Activities` secundárias e o `BroadcastReceiver` declarados com `android:exported="false"`; somente `MainActivity` possui `android:exported="true"` (`LAUNCHER`).
 
 ---
 
@@ -362,12 +365,13 @@ Todos os arquivos gerados pelo usuário ficam isolados no diretório privado ext
 
 | Permissão / Recurso | Quando é Solicitada | Gestão de Ciclo de Vida | Fallback se Negada ou Hardware Ausente |
 |---|---|---|---|
-| `CAMERA` | Ao tocar em **Tirar foto** ou **Gravar vídeo** | Uso via app nativo da câmera (`ActivityResultLauncher`) | Exibe `Toast` explicativo; o usuário ainda pode anexar mídia já salva ou usar texto/voz/canvas. |
-| `RECORD_AUDIO` | Ao tocar em **Gravar voz** | `MediaRecorder`/`MediaPlayer` liberados em `onStop()` e `onDestroy()` | Exibe `Toast` explicativo e desativa apenas a gravação sem afetar a reprodução ou demais campos. |
-| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Ao tocar em **Capturar GPS** ou abrir **Mapa** (para posição atual) | `LocationManager.removeUpdates()` obrigatório em `onPause()` | Exibe aviso amigável; a ideia é salva normalmente sem coordenadas e o Mapa continua mostrando ideias já geolocalizadas. |
-| `POST_NOTIFICATIONS` *(API 33+)* | Ao tocar em **Lembrar** pela primeira vez no Android 13+ | Checagem `Build.VERSION.SDK_INT >= 33` + callback de permissão | Exibe aviso informando que notificações estão desativadas nas configurações, sem crash. |
-| `INTERNET` / `ACCESS_NETWORK_STATE` | Permissão normal (declarada no Manifest) | Chamadas Nominatim executadas em `ExecutorService` (fora da Main Thread) com timeout de 5s | Sem Internet: salva as coordenadas `lat, lng` como texto do local; `osmdroid` usa cache local se disponível e avisa sobre ausência de conexão. |
-| **Giroscópio** (`TYPE_GYROSCOPE`) | Sem permissão especial | Registrado em `onResume()` da `MainActivity` e removido em `onPause()`; cooldown de 3s | Se `getDefaultSensor(TYPE_GYROSCOPE) == null`, usa automaticamente `TYPE_ACCELEROMETER` (detecção de sacudida); se ambos ausentes, o banner permite acionar *Ideia Instantânea* por toque. |
+| `CAMERA` | Ao escolher **Tirar nova foto** ou **Gravar novo vídeo** | Uso via app nativo da câmera (`ActivityResultLauncher`) | Exibe `Toast` explicativo; o usuário ainda pode escolher mídia da galeria interna ou do aparelho (`PickVisualMedia`, sem permissão global de armazenamento). |
+| `RECORD_AUDIO` | Ao tocar no ícone **🎙️ Voz** no Dock | `MediaRecorder`/`MediaPlayer` liberados em `onStop()` e `onDestroy()` | Exibe `Toast` explicativo e desativa apenas a gravação sem afetar os demais campos. |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | Ao tocar no ícone **📍 GPS** no Dock | `LocationManager.removeUpdates()` obrigatório em `onPause()` | Exibe aviso amigável; a ideia é salva normalmente sem coordenadas e o Mapa continua mostrando ideias já geolocalizadas. |
+| `POST_NOTIFICATIONS` *(API 33+)* | Ao tocar em **🔔 Lembrar desta ideia depois** no Android 13+ | Checagem `Build.VERSION.SDK_INT >= 33` + `AlarmManager` + `ReminderReceiver` | Exibe aviso informando que notificações estão desativadas nas configurações, sem crash. |
+| `VIBRATE` | Permissão normal (declarada no Manifest) | Pulso tátil leve (30–55ms) ao agitar o celular ou segurar/travar gravação de voz | Ignorado silenciosamente se o aparelho não possuir vibrador. |
+| `INTERNET` / `ACCESS_NETWORK_STATE` | Permissão normal (declarada no Manifest) | Chamadas Nominatim em `ExecutorService` (fora da Main Thread) com timeout de 5s | Sem Internet: salva coordenadas `lat, lng` e atualiza o nome automaticamente no SQLite ao abrir a ideia online. |
+| **Giroscópio** (`TYPE_GYROSCOPE`) | Sem permissão especial | Registrado em `onResume()` da `MainActivity` e removido em `onPause()`; cooldown de 3s | Se `getDefaultSensor(TYPE_GYROSCOPE) == null`, usa automaticamente `TYPE_ACCELEROMETER`; se ambos ausentes, o banner do Dashboard abre Nova Ideia por toque. |
 
 ---
 
@@ -376,13 +380,13 @@ Todos os arquivos gerados pelo usuário ficam isolados no diretório privado ext
 ### 7.1 Segurança Aplicada
 1. **Zero SQL Injection:** 100% das operações no `IdeaDao` e `CategoryDao` utilizam `ContentValues` e placeholders `?` com `selectionArgs`.
 2. **Isolamento de dados:** banco SQLite no armazenamento interno privado + `android:allowBackup="false"`.
-3. **URIs seguras:** compartilhamento de foto/vídeo somente via `FileProvider` (`content://`) com flags temporárias de leitura/escrita.
+3. **URIs seguras:** compartilhamento de foto/vídeo somente via `FileProvider` (`content://`) com flags temporárias de leitura/escrita; importação da galeria do aparelho via `PickVisualMedia` copiando com segurança para `media/`.
 4. **Tráfego protegido:** requisições de mapa (`osmdroid`) e geocodificação (Nominatim) exclusivamente em **HTTPS** (sem `usesCleartextTraffic="true"`).
-5. **Validação de fronteira:** toda `Activity` valida se `EXTRA_IDEA_ID > 0` e se o registro existe no banco antes de renderizar; caso contrário, informa erro e chama `finish()`.
+5. **Validação de fronteira:** toda `Activity` valida se `EXTRA_IDEA_ID > 0` e se o registro existe no banco antes de renderizar; todas respeitam `systemBars() | displayCutout()` em retrato e paisagem.
 
 ### 7.2 Padrão de Tratamento de Erros
 - **Camada DAO:** retorna `OperationResult<T>` (`success`, `data`, `userMessage`), captura `SQLException` / `Exception`, registra `Log.e(TAG, ..., e)` e fecha `Cursor` em bloco `finally`.
-- **Camada Mídia/Arquivos:** verifica `file != null && file.exists() && file.length() > 0` antes de decodificar; carrega fotos com redimensionamento (`inSampleSize`) para evitar `OutOfMemoryError`; descarta arquivos vazios caso o usuário cancele a câmera; envolve `MediaRecorder`/`MediaPlayer` em `try/catch` tratando `IOException` e `IllegalStateException`.
+- **Camada Mídia/Arquivos:** verifica `file != null && file.exists() && file.length() > 0` antes de decodificar; carrega fotos com redimensionamento (`inSampleSize`) + correção EXIF; descarta arquivos vazios e limpa áudios/rascunhos órfãos ao cancelar ou excluir; envolve `MediaRecorder`/`MediaPlayer` em `try/catch`.
 - **Camada Rede:** `HttpURLConnection` com `setConnectTimeout(5000)`, `setReadTimeout(5000)`, `User-Agent` próprio e fallback gracioso em qualquer HTTP != 200.
 
 ---
@@ -404,4 +408,4 @@ Mapeamento direto entre a tabela SQLite `idea` (Android) e o payload JSON da API
 ---
 
 > [!NOTE]
-> Este artefato corresponde a `docs/02-modeling-and-architecture.md` no repositório Android.
+> Este documento corresponde a `docs/02_modelagem_e_arquitetura.md` no repositório do projeto (alinhado à Release `v1.0.0`).

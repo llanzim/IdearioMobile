@@ -18,7 +18,6 @@
     <string name="kpi_high_priority">Alta</string>
     <string name="section_recent_ideas">Últimas ideias</string>
     <string name="action_see_all">Ver todas</string>
-    <string name="banner_instant_idea">Ideia Instantânea: gire o celular para anotar na hora</string>
     <string name="empty_dashboard">Nenhuma ideia cadastrada ainda. Toque em "+ Nova" para começar!</string>
 
     <!-- Listagem e Filtros -->
@@ -36,7 +35,6 @@
     <!-- Formulário -->
     <string name="title_new_idea">Nova Ideia</string>
     <string name="title_edit_idea">Editar Ideia</string>
-    <string name="title_instant_idea">Ideia Instantânea</string>
     <string name="hint_title">Título da ideia *</string>
     <string name="hint_description">Descreva sua ideia e o problema que ela resolve *</string>
     <string name="label_category">Categoria *</string>
@@ -63,5 +61,4 @@
     <string name="msg_archived_ok">Ideia arquivada com sucesso!</string>
     <string name="msg_deleted_ok">Ideia excluída com sucesso!</string>
     <string name="msg_not_found">Ideia não encontrada.</string>
-    <string name="msg_map_coming_soon">Mapa de Ideias será ativado na Etapa 7.</string>
 </resources>

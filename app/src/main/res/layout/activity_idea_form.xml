@@ -48,6 +48,7 @@
         android:background="@color/border_subtle" />
 
     <ScrollView
+        android:id="@+id/formScrollView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -56,22 +57,10 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:padding="16dp">
-
-            <!-- Banner exibido quando aberta pelo Giroscópio -->
-            <TextView
-                android:id="@+id/txtInstantBanner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="14dp"
-                android:background="@drawable/bg_nebula_banner"
-                android:padding="12dp"
-                android:text="Ideia Instantânea ativada! Anote seu insight agora."
-                android:textColor="@color/text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
 
             <!-- Título -->
             <TextView
@@ -196,11 +185,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Card de Anexos Multimídia -->
+            <!-- Card compacto de Anexos (Opção A — Dock de 5 Ícones) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
+                android:clipChildren="false"
                 app:cardBackgroundColor="@color/bg_surface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp"
@@ -210,118 +200,355 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:orientation="vertical"
                     android:padding="14dp">
 
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Anexos Multimídia e Localização"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <!-- Botões de Foto -->
+                    <!-- Cabeçalho + contador -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnTakePhoto"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
+                        <TextView
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_marginEnd="6dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="📷 Tirar foto"
-                            android:textAllCaps="false"
-                            android:textColor="@color/accent_cyan"
-                            app:cornerRadius="10dp"
-                            app:strokeColor="@color/accent_cyan" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPickPhoto"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="44dp"
-                            android:text="🖼️ Galeria"
-                            android:textAllCaps="false"
+                            android:text="Anexos"
                             android:textColor="@color/text_primary"
-                            app:cornerRadius="10dp"
-                            app:strokeColor="@color/border_subtle" />
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txtAttachmentsCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Nenhum anexo"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
-                    <!-- Prévia da Foto -->
+                    <!-- Dock de 5 Ícones -->
                     <LinearLayout
-                        android:id="@+id/containerPhotoPreview"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="12dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <!-- Foto -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/tilePhoto"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="4dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            app:cardBackgroundColor="@color/bg_input"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/border_subtle"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="📷"
+                                    android:textSize="18sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="Foto"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Vídeo -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/tileVideo"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            app:cardBackgroundColor="@color/bg_input"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/border_subtle"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🎬"
+                                    android:textSize="18sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="Vídeo"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Voz -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/tileAudio"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            app:cardBackgroundColor="@color/bg_input"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/border_subtle"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🎙️"
+                                    android:textSize="18sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="Voz"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Rascunho -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/tileSketch"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="3dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            app:cardBackgroundColor="@color/bg_input"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/border_subtle"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="🎨"
+                                    android:textSize="18sp" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="Traço"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- GPS -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/tileLocation"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            app:cardBackgroundColor="@color/bg_input"
+                            app:cardCornerRadius="12dp"
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/border_subtle"
+                            app:strokeWidth="1dp">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:orientation="vertical"
+                                android:paddingVertical="10dp">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="📍"
+                                    android:textSize="18sp" />
+
+                                <TextView
+                                    android:id="@+id/txtTileLocationLabel"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:text="GPS"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="11sp"
+                                    android:textStyle="bold" />
+                            </LinearLayout>
+                        </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
+
+                    <!-- Painel Gravador de Voz (estilo WhatsApp: segurar / arrastar pra cima para travar) -->
+                    <LinearLayout
+                        android:id="@+id/containerVoiceRecorder"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_input_box"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:gravity="center_horizontal"
                         android:orientation="vertical"
+                        android:padding="14dp"
                         android:visibility="gone">
 
-                        <ImageView
-                            android:id="@+id/imgFormPhotoPreview"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:adjustViewBounds="true"
-                            android:contentDescription="Prévia da foto selecionada"
-                            android:maxHeight="220dp"
-                            android:scaleType="fitCenter" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnRemovePhoto"
-                            style="@style/Widget.Material3.Button.TextButton"
+                            <TextView
+                                android:id="@+id/txtVoiceStatus"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="Segure o microfone para gravar"
+                                android:textColor="@color/text_primary"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/btnCloseVoicePanel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:padding="4dp"
+                                android:text="✕"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- Indicador de arrastar para travar -->
+                        <TextView
+                            android:id="@+id/txtSlideLockHint"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:text="Remover foto"
-                            android:textAllCaps="false"
-                            android:textColor="@color/accent_pink" />
+                            android:layout_marginTop="6dp"
+                            android:text="⬆️ Arraste para cima para travar 🔒"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11sp" />
+
+                        <!-- Botão circular segurar / arrastar -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/btnHoldRecordMic"
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginBottom="4dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            app:cardBackgroundColor="@color/accent_pink"
+                            app:cardCornerRadius="30dp"
+                            app:cardElevation="3dp"
+                            app:strokeWidth="0dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:text="🎙️"
+                                android:textSize="24sp" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <!-- Controles quando a gravação está TRAVADA (mãos livres) -->
+                        <LinearLayout
+                            android:id="@+id/containerLockedControls"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:visibility="gone">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnCancelLockedVoice"
+                                style="@style/Widget.Material3.Button.OutlinedButton"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:text="🗑️ Cancelar"
+                                android:textAllCaps="false"
+                                android:textColor="@color/accent_pink"
+                                app:cornerRadius="10dp"
+                                app:strokeColor="@color/accent_pink" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btnFinishLockedVoice"
+                                android:layout_width="0dp"
+                                android:layout_height="42dp"
+                                android:layout_weight="1"
+                                android:text="✅ Concluir"
+                                android:textAllCaps="false"
+                                android:textColor="@color/white"
+                                app:backgroundTint="@color/status_success"
+                                app:cornerRadius="10dp" />
+                        </LinearLayout>
                     </LinearLayout>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="12dp"
-                        android:background="@color/border_subtle" />
+                    <!-- Prévias compactas (só aparecem quando anexadas) -->
 
-                    <!-- Botões de Vídeo -->
+                    <!-- Foto -->
                     <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnRecordVideo"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="44dp"
-                            android:layout_marginEnd="6dp"
-                            android:layout_weight="1"
-                            android:text="🎬 Gravar vídeo"
-                            android:textAllCaps="false"
-                            android:textColor="@color/accent_violet"
-                            app:cornerRadius="10dp"
-                            app:strokeColor="@color/accent_violet" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnPickVideo"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="44dp"
-                            android:text="🎞️ Galeria"
-                            android:textAllCaps="false"
-                            android:textColor="@color/text_primary"
-                            app:cornerRadius="10dp"
-                            app:strokeColor="@color/border_subtle" />
-                    </LinearLayout>
-
-                    <!-- Prévia do Vídeo -->
-                    <LinearLayout
-                        android:id="@+id/containerVideoPreview"
+                        android:id="@+id/containerPhotoPreview"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
@@ -332,9 +559,49 @@
                         android:visibility="gone">
 
                         <ImageView
+                            android:id="@+id/imgFormPhotoPreview"
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
+                            android:contentDescription="Prévia da foto selecionada"
+                            android:scaleType="centerCrop" />
+
+                        <TextView
+                            android:id="@+id/txtFormPhotoInfo"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:maxLines="2"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRemovePhoto"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Remover"
+                            android:textAllCaps="false"
+                            android:textColor="@color/accent_pink" />
+                    </LinearLayout>
+
+                    <!-- Vídeo -->
+                    <LinearLayout
+                        android:id="@+id/containerVideoPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_input_box"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="10dp"
+                        android:visibility="gone">
+
+                        <ImageView
                             android:id="@+id/imgFormVideoThumb"
-                            android:layout_width="56dp"
-                            android:layout_height="56dp"
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
                             android:contentDescription="Miniatura do vídeo"
                             android:scaleType="centerCrop" />
 
@@ -359,42 +626,12 @@
                             android:textColor="@color/accent_pink" />
                     </LinearLayout>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="12dp"
-                        android:background="@color/border_subtle" />
-
-                    <!-- Nota de Voz (Microfone) -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnRecordAudio"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:text="🎙️ Gravar nota de voz"
-                        android:textAllCaps="false"
-                        android:textColor="@color/accent_pink"
-                        app:cornerRadius="10dp"
-                        app:strokeColor="@color/accent_pink" />
-
-                    <TextView
-                        android:id="@+id/txtRecordingTimer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:text="🔴 Gravando… 00:00"
-                        android:textColor="@color/accent_pink"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        android:visibility="gone" />
-
-                    <!-- Prévia da Nota de Voz -->
+                    <!-- Nota de Voz -->
                     <LinearLayout
                         android:id="@+id/containerAudioPreview"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:background="@drawable/bg_input_box"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
@@ -431,38 +668,23 @@
                             android:textColor="@color/accent_pink" />
                     </LinearLayout>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="12dp"
-                        android:background="@color/border_subtle" />
-
-                    <!-- Quadro de Rascunho Livre -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnOpenSketch"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:text="🎨 Desenhar rascunho"
-                        android:textAllCaps="false"
-                        android:textColor="@color/accent_cyan"
-                        app:cornerRadius="10dp"
-                        app:strokeColor="@color/accent_cyan" />
-
-                    <!-- Prévia do Rascunho -->
+                    <!-- Rascunho -->
                     <LinearLayout
                         android:id="@+id/containerSketchPreview"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:orientation="vertical"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_input_box"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="10dp"
                         android:visibility="gone">
 
                         <com.google.android.material.card.MaterialCardView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
+                            android:layout_width="52dp"
+                            android:layout_height="52dp"
                             app:cardBackgroundColor="@color/white"
-                            app:cardCornerRadius="12dp"
+                            app:cardCornerRadius="8dp"
                             app:cardElevation="0dp"
                             app:strokeColor="@color/border_subtle"
                             app:strokeWidth="1dp">
@@ -470,48 +692,36 @@
                             <ImageView
                                 android:id="@+id/imgFormSketchPreview"
                                 android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:adjustViewBounds="true"
+                                android:layout_height="match_parent"
                                 android:contentDescription="Prévia do rascunho livre"
-                                android:maxHeight="220dp"
-                                android:scaleType="fitCenter" />
+                                android:scaleType="centerCrop" />
                         </com.google.android.material.card.MaterialCardView>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:text="🎨 Rascunho livre\nToque em Traço para editar"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnRemoveSketch"
                             style="@style/Widget.Material3.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="end"
-                            android:text="Remover rascunho"
+                            android:text="Remover"
                             android:textAllCaps="false"
                             android:textColor="@color/accent_pink" />
                     </LinearLayout>
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="12dp"
-                        android:background="@color/border_subtle" />
-
-                    <!-- Localização (GPS + Nominatim HTTPS) -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnCaptureLocation"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:text="📍 Capturar localização (GPS)"
-                        android:textAllCaps="false"
-                        android:textColor="@color/status_success"
-                        app:cornerRadius="10dp"
-                        app:strokeColor="@color/status_success" />
-
-                    <!-- Prévia da Localização -->
+                    <!-- Localização (GPS) -->
                     <LinearLayout
                         android:id="@+id/containerLocationPreview"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
+                        android:layout_marginTop="8dp"
                         android:background="@drawable/bg_input_box"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
@@ -544,7 +754,7 @@
                 android:id="@+id/btnSaveIdea"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="20dp"
                 android:text="@string/btn_save"
                 android:textAllCaps="false"
                 android:textSize="15sp"

@@ -11,7 +11,10 @@ import android.net.Uri;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -64,6 +67,43 @@ public final class MediaFileHelper {
             file.createNewFile();
         }
         return file;
+    }
+
+    public static File copyUriToMediaFile(Context context, Uri sourceUri, String mediaType) {
+        if (context == null || sourceUri == null) {
+            return null;
+        }
+        File targetFile = null;
+        try {
+            targetFile = TYPE_VIDEO.equals(mediaType)
+                    ? createVideoFile(context)
+                    : createPhotoFile(context);
+
+            try (InputStream in = context.getContentResolver().openInputStream(sourceUri);
+                 OutputStream out = new FileOutputStream(targetFile)) {
+                if (in == null) {
+                    deleteFileSafely(targetFile.getAbsolutePath());
+                    return null;
+                }
+                byte[] buffer = new byte[8192];
+                int bytesRead;
+                while ((bytesRead = in.read(buffer)) != -1) {
+                    out.write(buffer, 0, bytesRead);
+                }
+                out.flush();
+            }
+
+            if (isValidFile(targetFile.getAbsolutePath())) {
+                return targetFile;
+            }
+            deleteFileSafely(targetFile.getAbsolutePath());
+            return null;
+        } catch (IOException | RuntimeException e) {
+            if (targetFile != null) {
+                deleteFileSafely(targetFile.getAbsolutePath());
+            }
+            return null;
+        }
     }
 
     public static Uri getUriForFile(Context context, File file) {

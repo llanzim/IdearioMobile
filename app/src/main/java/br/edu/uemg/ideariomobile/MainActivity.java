@@ -55,7 +55,9 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
@@ -72,22 +74,17 @@ public class MainActivity extends AppCompatActivity {
         txtEmptyDashboard = findViewById(R.id.txtEmptyDashboard);
 
         MaterialButton btnToggleTheme = findViewById(R.id.btnToggleTheme);
-        MaterialButton btnNewIdeaTop = findViewById(R.id.btnNewIdeaTop);
         TextView bannerInstantIdea = findViewById(R.id.bannerInstantIdea);
         TextView txtSeeAllIdeas = findViewById(R.id.txtSeeAllIdeas);
         MaterialButton btnNavIdeas = findViewById(R.id.btnNavIdeas);
         MaterialButton btnNavMap = findViewById(R.id.btnNavMap);
 
-        bannerInstantIdea.setText("🧭 Ideia Instantânea: gire o celular ou toque aqui para anotar na hora");
+        bannerInstantIdea.setText("✨ Toque aqui ou agite o celular para criar uma nova ideia!");
 
         boolean darkMode = ThemeHelper.isDarkMode(this);
         btnToggleTheme.setText(darkMode ? "☀️ Claro" : "🌙 Escuro");
 
         btnToggleTheme.setOnClickListener(v -> ThemeHelper.toggleTheme(this));
-
-        btnNewIdeaTop.setOnClickListener(v ->
-                startActivity(new Intent(this, IdeaFormActivity.class)));
-
         bannerInstantIdea.setOnClickListener(v -> openInstantIdea(false));
 
         findViewById(R.id.cardKpiTotal).setOnClickListener(v -> openList(null, null));

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/galleryRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -46,13 +47,43 @@
         android:layout_height="1dp"
         android:background="@color/border_subtle" />
 
+    <!-- Botão para importar da Galeria do Aparelho (filtrado por Foto ou Vídeo) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="6dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPickDeviceGallery"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:text="📱 Escolher da galeria do aparelho"
+            android:textAllCaps="false"
+            android:textColor="@color/accent_cyan"
+            app:cornerRadius="12dp"
+            app:strokeColor="@color/accent_cyan" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Mídias salvas no Ideário"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
     <TextView
         android:id="@+id/txtGalleryEmpty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:padding="32dp"
-        android:text="Nenhuma mídia encontrada na galeria interna do app."
+        android:padding="28dp"
+        android:text="Nenhuma mídia salva no app ainda. Use o botão acima para escolher da galeria do celular!"
         android:textColor="@color/text_secondary"
         android:textSize="14sp"
         android:visibility="gone" />
@@ -65,6 +96,6 @@
         android:clipToPadding="false"
         android:divider="@null"
         android:dividerHeight="0dp"
-        android:paddingVertical="8dp" />
+        android:paddingVertical="4dp" />
 
 </LinearLayout>

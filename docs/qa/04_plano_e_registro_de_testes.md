@@ -167,9 +167,9 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 
 | ID | Roteiro Integrado (End-to-End) | Resultado Esperado | Amb. | Status | Data |
 |---|---|---|---|:-:|:-:|
-| `E2E-01` | **Jornada Completa Multimídia:** Alternar para Modo Escuro → girar S24 Ultra (*Ideia Instantânea*) → preencher dados → anexar Foto + Vídeo + Voz + Rascunho + GPS → Salvar → conferir Dashboard → abrir pelo Mapa → enviar Lembrete → fechar app → abrir pela Notificação → reproduzir Vídeo e Voz → editar status para `Concluida` → confirmar bloqueio de edição → arquivar → filtrar arquivadas → excluir e validar limpeza | Fluxo inteiro concluído sem erros, travamentos ou inconsistência visual em ambos os temas | `ENV-01` | ⬜ | — |
-| `E2E-02` | **Resiliência e Ciclo de Vida:** Ativar Modo Avião + negar todas as permissões em instalação limpa + rotacionar a tela em todas as 7 Activities + minimizar e retomar o app | Zero crashes, dados preservados, fallbacks claros e funcionamento offline garantido | `ENV-01` | ⬜ | — |
-| `E2E-03` | **Auditoria Final de Segurança e Entrega:** Rodar `./gradlew clean test assembleDebug` + revisar `git status` (sem `local.properties`/`build/`) + conferir 100% SQL parametrizado, HTTPS, `FileProvider` e `allowBackup="false"` | 100% dos testes JUnit verdes, APK de debug gerado e repositório pronto para entrega | `ENV-02` | ⬜ | — |
+| `E2E-01` | **Jornada Completa Multimídia:** Alternar para Modo Escuro → girar S24 Ultra (*Ideia Instantânea* com vibração) → preencher dados → anexar Foto (câmera/galeria do aparelho) + Vídeo + Voz (segurar/arrastar para travar) + Rascunho + GPS → Salvar → conferir Dashboard → abrir pelo Mapa → agendar Lembrete → fechar app → abrir pela Notificação → reproduzir Vídeo e Voz → editar status para `Concluida` → confirmar bloqueio de edição → arquivar → filtrar arquivadas → excluir e validar limpeza | Fluxo inteiro concluído sem erros, travamentos ou inconsistência visual em ambos os temas | `ENV-01` | ✅ | 05/12/2026 |
+| `E2E-02` | **Resiliência e Ciclo de Vida:** Ativar Modo Avião + negar permissões + rotacionar a tela em todas as 7 Activities (revalidado após `BUG-04` de `displayCutout`) + minimizar e retomar o app | Zero crashes, dados preservados, fallbacks claros e funcionamento offline garantido | `ENV-01` | ✅ | 05/12/2026 |
+| `E2E-03` | **Auditoria Final de Segurança e Entrega:** Rodar `.\gradlew clean test assembleDebug` (39 tasks, `BUILD SUCCESSFUL`) + revisar `git status` (sem `local.properties`/`build/`/`.idea` local) + conferir 100% SQL parametrizado, HTTPS, `FileProvider` e `allowBackup="false"` | 100% dos testes JUnit verdes (`15/15`), APK de debug gerado e repositório pronto para entrega | `ENV-02` | ✅ | 05/12/2026 |
 
 ---
 
@@ -182,6 +182,7 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 | `BUG-01` | Etapa 4 / `CT-E4.02`, `CT-E4.03` | Ao rotacionar a tela durante o preenchimento do formulário (`IdeaFormActivity`), a foto e o vídeo recém-capturados sumiam antes de salvar | Recriação da `Activity` sem persistência dos caminhos de mídia em `Bundle` | Implementado `onSaveInstanceState` e restauração de `currentPhotoPath`, `currentVideoPath` e caminhos pendentes no `onCreate` | Etapa 4 (`05/12/2026`) | ✅ |
 | `BUG-02` | Etapa 4 / `CT-E4.02` | Prévia da foto no formulário aparecia rotacionada em 90° no Galaxy S24 Ultra | `BitmapFactory.decodeFile` não aplicava a tag de orientação EXIF da câmera | Adicionada leitura de `ExifInterface.TAG_ORIENTATION` e rotação automática em `MediaFileHelper.decodeSampledBitmap` | Etapa 4 (`05/12/2026`) | ✅ |
 | `BUG-03` | Etapa 5 / `CT-E5.05` | Arquivos `AUDIO_*.m4a` gravados e descartados/cancelados no formulário antes de salvar permaneciam órfãos em `media/` | `IdeaFormActivity` só removia a referência em memória ao cancelar ou regravar áudio | Adicionado controle `sessionAudioPaths` em `IdeaFormActivity` para excluir arquivos de áudio não vinculados ao cancelar (`isFinishing()`) ou substituir ao salvar | Etapa 5 (`05/12/2026`) | ✅ |
+| `BUG-04` | Fechamento / `E2E-02` | Ao rotacionar o aparelho para modo paisagem, o conteúdo lateral encostava no recorte (notch) da câmera frontal no S24 Ultra | `WindowInsetsCompat.Type.systemBars()` não inclui `displayCutout()` em paisagem | Atualizado o listener de insets nas 7 `Activities` para `systemBars() \| displayCutout()` | Fechamento (`05/12/2026`) | ✅ |
 
 ---
 
@@ -189,9 +190,9 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 
 - **Total de Testes Unitários (JUnit):** `15 / 15` aprovados ✅ *(10 `IdeaFilterServiceTest` + 5 `GyroscopeHelperTest`)*
 - **Total de Casos por Etapa (CT-E1 a CT-E8):** `45 / 45` aprovados *(Todas as 8 etapas concluídas ✅)*
-- **Total de Testes Integrados (E2E):** `0 / 3` aprovados
-- **Bugs abertos:** `0` *(3 encontrados e corrigidos durante os testes por etapa)*
-- **Status final da Release `v1.0.0`:** ⬜ Em preparação
+- **Total de Testes Integrados (E2E):** `3 / 3` aprovados ✅
+- **Bugs abertos:** `0` *(4 encontrados e corrigidos durante a execução dos testes)*
+- **Status final da Release `v1.0.0`:** ✅ Aprovada e pronta para entrega
 
 > [!NOTE]
-> Este documento corresponde a `docs/qa/04_plano_e_registro_de_testes.md` no repositório do projeto e será preenchido a cada etapa concluída até a entrega final.
+> Este documento corresponde a `docs/qa/04_plano_e_registro_de_testes.md` no repositório do projeto e registra todas as evidências de validação da Release `v1.0.0`.

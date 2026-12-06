@@ -44,7 +44,7 @@ public class SketchActivity extends AppCompatActivity {
         setContentView(R.layout.activity_sketch);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.sketchRoot), (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });

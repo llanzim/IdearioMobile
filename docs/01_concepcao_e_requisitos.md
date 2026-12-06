@@ -28,30 +28,31 @@ Mais do que um bloco de notas, o aplicativo acompanha a evolução de uma ideia 
 
 ## 2. Escopo e Priorização
 
-### 2.1 Escopo Principal — Versão 1.0 (Prioridade Alta — Obrigatório)
+### 2.1 Escopo Principal — Versão 1.0 (Prioridade Alta — Entregue)
 - **Identidade visual autêntica (Sistema Nebulosa) e logo exclusiva (*Cristal Branco*)** criadas especificamente para o **Ideário Mobile**.
-- **Suporte nativo a Modo Claro (*Nebulosa Cristal*) e Modo Escuro (*Nebulosa Neon*)**, acompanhando o sistema operacional (`values/` e `values-night/`) e permitindo alternância manual com preferência salva (`SharedPreferences` + `AppCompatDelegate`).
+- **Suporte nativo a Modo Claro (*Nebulosa Cristal*) e Modo Escuro (*Nebulosa Neon*)**, acompanhando o sistema operacional (`values/` e `values-night/`) e permitindo alternância manual com preferência salva (`SharedPreferences` + `AppCompatDelegate`), além de suporte a recorte de câmera (`displayCutout`) em retrato e paisagem.
 - Persistência 100% local e offline-first em **SQLite** (padrão Model + DAO) com seed automático das 10 categorias e estrutura já preparada para futura sincronização web.
-- Dashboard com métricas resumidas e últimas ideias cadastradas.
+- Dashboard com métricas resumidas, banner de nova ideia (por toque ou agitação) e últimas ideias cadastradas.
 - CRUD completo de ideias com busca por título, filtros combinados (categoria, status e prioridade), arquivamento e bloqueio de edição para ideias concluídas.
-- Anexos multimídia opcionais por ideia: **foto** (câmera/galeria interna), **vídeo** (gravação e reprodução), **rascunho desenhado** (PNG), **nota de voz** (áudio gravado/reproduzido) e **localização GPS**.
-- Visualização das ideias geolocalizadas em mapa OpenStreetMap (`osmdroid`) com geocodificação reversa via Internet.
-- Ação **Ideia Instantânea** disparada por giroscópio (com fallback para acelerômetro).
-- Envio de notificações do sistema (`NotificationChannel` + `PendingIntent` abrindo detalhes da ideia).
+- Anexos multimídia opcionais por ideia organizados em **Dock compacto de 5 ícones**: **foto** (câmera, galeria interna com miniaturas e galeria do aparelho), **vídeo** (gravação, galeria e reprodução), **rascunho desenhado** (PNG multi-cores), **nota de voz** (gravador estilo WhatsApp — segurar/arrastar para travar — e reprodução com `SeekBar`) e **localização GPS**.
+- Visualização das ideias geolocalizadas em mapa OpenStreetMap (`osmdroid`) com geocodificação reversa via Internet (HTTPS) e atualização automática do nome do local ao ficar online.
+- Abertura rápida de **Nova Ideia** disparada por giroscópio (com vibração tátil suave e fallback para acelerômetro).
+- **Agendamento de lembretes com data e hora** (`DatePickerDialog` + `TimePickerDialog` + `AlarmManager` + `ReminderReceiver`) com notificação (`NotificationChannel` + ícone monocromático da logo + `PendingIntent` abrindo diretamente os detalhes da ideia).
 - **Tratamento defensivo de erros** em todas as camadas e **práticas de segurança de dados** desde o início.
-- **Testes por etapa e teste total integrado** executados e registrados formalmente em `docs/testes/`.
+- **Testes unitários, por etapa e teste total integrado** executados e registrados formalmente em `docs/qa/04_plano_e_registro_de_testes.md`.
 
 ### 2.2 Backlog de Evoluções — Pós-v1.0 (Prioridade Baixa)
 > [!IMPORTANT]
-> Os itens abaixo **só serão executados após a conclusão e validação completa do Escopo Principal (v1.0)**, conforme disponibilidade de tempo. Ainda assim, a arquitetura da v1.0 já será desenhada para recebê-los sem retrabalho.
+> Os itens abaixo representam a visão de evolução futura do produto após a entrega da `v1.0.0`. A arquitetura já foi estruturada para recebê-los com mínimo retrabalho. *(Nota: o agendamento de lembretes futuros com `AlarmManager`, inicialmente previsto neste backlog, foi antecipado e entregue na `v1.0.0`!)*
 
-| Prioridade | Evolução Planejada | Preparo Arquitetural já previsto na v1.0 |
+| Prioridade | Evolução Planejada | Preparo Arquitetural / Abordagem |
 |:-:|---|---|
-| Baixa 1 | **Integração / Sincronização com o Ideário Web** (API Node.js/Express `/ideias` e `/categorias`) | Domínios idênticos aos da API web (`Prioridade`, `Status`, 10 categorias) + colunas opcionais de controle (`remote_id`, `sync_status`) no SQLite e camada de acesso desacoplada para plugar cliente HTTP REST. |
-| Baixa 2 | **Agendamento de lembretes futuros** (`AlarmManager` / `WorkManager`) | `NotificacaoHelper` isolado e parametrizável por `ideiaId`, pronto para ser acionado tanto manualmente quanto por agendador. |
-| Baixa 3 | **Bloqueio de acesso opcional** (PIN ou Biometria via `BiometricPrompt`) | Fluxo de entrada centralizado na `MainActivity`, facilitando a inclusão de tela/prompt de desbloqueio. |
-| Baixa 4 | **Exportação / Backup criptografado de ideias** | Modelos serializáveis e centralização de mídias em diretório próprio (`midias/`). |
-| Baixa 5 | **Gerenciamento dinâmico de categorias** (CRUD de categorias) | Tabela `categorias` normalizada com `CategoriaDAO` separado de `IdeiaDAO`. |
+| Baixa 1 | **Evolução de UX e gestão rápida na lista de ideias** | Migração da listagem para `RecyclerView` + `ItemTouchHelper`: botões rápidos de **Em andamento** e **Concluída** direto no card (sem abrir edição), gestos de **arraste lateral (*swipe*)** para **Arquivar/Excluir** e **reordenação por arraste (*drag-and-drop*)** definindo a prioridade visual pelo topo da lista, além de melhorias na tela de edição. |
+| Baixa 2 | **Múltiplos anexos por tipo na mesma ideia** | Migração incremental do SQLite (`DB_VERSION` 1 → 2) criando tabela relacional `idea_attachment` (`1:N`) para várias fotos, vídeos, áudios e rascunhos por ideia. |
+| Baixa 3 | **Integração / Sincronização com o Ideário Web** (API Node.js/Express `/ideias` e `/categorias`) | Domínios idênticos aos da API web (`Priority`, `IdeaStatus`, 10 categorias) + colunas de controle (`remote_id`, `sync_status`) já criadas no SQLite. |
+| Baixa 4 | **Bloqueio de acesso opcional** (PIN ou Biometria via `BiometricPrompt`) | Fluxo de entrada centralizado na `MainActivity`, facilitando a inclusão de tela/prompt de desbloqueio. |
+| Baixa 5 | **Exportação / Backup criptografado de ideias** | Modelos serializáveis e centralização de mídias em diretório próprio (`media/`). |
+| Baixa 6 | **Gerenciamento dinâmico de categorias** (CRUD de categorias) | Tabela `category` normalizada com `CategoryDao` separado de `IdeaDao`. |
 
 ---
 
@@ -137,16 +138,16 @@ O **Ideário Mobile** adota uma identidade visual autoral batizada de **Sistema 
 - **RF09 — Exclusão de ideia:** Permitir excluir permanentemente uma ideia mediante confirmação (via detalhes ou `ContextMenu`/ação na listagem).
 
 ### Recursos Nativos, Mídia, Sensores e Hardware
-- **RF10 — Captura de foto com a Câmera:** Capturar foto em alta resolução (`MediaStore.ACTION_IMAGE_CAPTURE` + `FileProvider`), salvar em `getExternalFilesDir(null)/midias/FOTO_yyyyMMdd_HHmmss.jpg` e vincular à ideia.
-- **RF11 — Gravação e reprodução de vídeo com a Câmera:** Gravar vídeo curto (`MediaStore.ACTION_VIDEO_CAPTURE` + `FileProvider`), salvar em `getExternalFilesDir(null)/midias/VIDEO_yyyyMMdd_HHmmss.mp4`, vincular à ideia e reproduzir na tela de detalhes (`VideoView` com controles).
-- **RF12 — Galeria interna de mídias:** Disponibilizar tela que lista fotos (`.jpg`) e vídeos (`.mp4`) válidos (`length() > 0`) salvos pelo app (mais recentes primeiro), permitindo reutilizar uma mídia já capturada.
-- **RF13 — Gravação e reprodução de nota de voz (Microfone):** Gravar áudio curto (`MediaRecorder`, formato `.m4a`) vinculado à ideia e reproduzir (`MediaPlayer`) com controles de play/pause no formulário e nos detalhes.
-- **RF14 — Quadro de rascunho livre (`ViewCanvas`):** Disponibilizar tela de desenho livre por toque com curvas suaves (`Path.quadTo`), múltiplas cores sem apagar traços anteriores (`List<Linha>`), limpeza e exportação `.png` vinculada à ideia.
+- **RF10 — Captura de foto com a Câmera:** Capturar foto em alta resolução (`MediaStore.ACTION_IMAGE_CAPTURE` + `FileProvider`), salvar em `getExternalFilesDir(null)/media/PHOTO_yyyyMMdd_HHmmss.jpg`, aplicar correção automática de orientação EXIF e vincular à ideia.
+- **RF11 — Gravação e reprodução de vídeo com a Câmera:** Gravar vídeo curto (`MediaStore.ACTION_VIDEO_CAPTURE` + `FileProvider`), salvar em `getExternalFilesDir(null)/media/VIDEO_yyyyMMdd_HHmmss.mp4`, vincular à ideia e reproduzir na tela de detalhes (`VideoView` com `MediaController` e botão Reproduzir/Pausar).
+- **RF12 — Galeria interna de mídias e galeria do aparelho:** Disponibilizar tela (`MediaGalleryActivity`) que lista fotos (`.jpg`) e vídeos (`.mp4`) válidos (`length() > 0`) salvos pelo app com **miniaturas reais** (mais recentes primeiro) e permite importar fotos ou vídeos filtrados diretamente da **galeria do aparelho** via `PickVisualMedia`.
+- **RF13 — Gravação e reprodução de nota de voz (Microfone):** Gravar áudio (`MediaRecorder`, formato `.m4a`) via gravador estilo WhatsApp (segurar para gravar ou arrastar para cima para travar 🔒) vinculado à ideia e reproduzir (`MediaPlayer`) com `SeekBar` e controles de play/pause no formulário e nos detalhes.
+- **RF14 — Quadro de rascunho livre (`SketchCanvasView`):** Disponibilizar tela de desenho livre por toque com curvas suaves (`Path.quadTo`), 5 cores da paleta Nebulosa sem apagar traços anteriores (`List<StrokePath>`), 3 espessuras de pincel, desfazer, limpar e exportação `.png` sobre fundo branco vinculada à ideia.
 - **RF15 — Captura de localização via GPS:** Capturar latitude e longitude atuais via `LocationManager` ao cadastrar ou editar uma ideia.
-- **RF16 — Geocodificação reversa via Internet:** Com conexão ativa e coordenadas GPS disponíveis, consultar o nome legível do local (bairro/cidade) via HTTPS (Nominatim/OpenStreetMap) e salvar na ideia.
-- **RF17 — Mapa de Ideias (`osmdroid`):** Exibir mapa interativo (OpenStreetMap via Internet) com marcadores em todas as ideias geolocalizadas, abrindo os detalhes da ideia ao tocar no marcador.
-- **RF18 — Ideia Instantânea via Giroscópio:** Monitorar o giroscópio (`Sensor.TYPE_GYROSCOPE`, com fallback para `Sensor.TYPE_ACCELEROMETER`) para detectar gesto intencional de rotação/agitação e abrir imediatamente a tela de **Nova Ideia** (`FormIdeiaActivity` em modo *Ideia Instantânea*, com foco pronto para captura rápida por texto, voz ou câmera).
-- **RF19 — Lembrete por Notificação:** Disparar notificação do sistema (`NotificationChannel` + `BigTextStyle`) a partir de uma ideia; ao tocar na notificação, abrir diretamente os detalhes daquela ideia via `PendingIntent`.
+- **RF16 — Geocodificação reversa via Internet:** Com conexão ativa e coordenadas GPS disponíveis, consultar o nome legível do local (bairro/cidade) via HTTPS (Nominatim/OpenStreetMap) e salvar na ideia; caso tenha sido capturada offline, atualizar automaticamente o nome do local no banco assim que a ideia for aberta com conexão ativa.
+- **RF17 — Mapa de Ideias (`osmdroid`):** Exibir mapa interativo (OpenStreetMap via Internet) com marcadores em todas as ideias geolocalizadas, abrindo os detalhes da ideia ao tocar no marcador e centralizando diretamente quando aberto pelo botão **Ver no mapa**.
+- **RF18 — Abertura rápida via Giroscópio:** Monitorar o giroscópio (`Sensor.TYPE_GYROSCOPE`, com fallback automático para `Sensor.TYPE_ACCELEROMETER`) no Dashboard para detectar gesto intencional de agitação/rotação, emitir vibração tátil suave e abrir imediatamente a tela de **Nova Ideia** (`IdeaFormActivity`) com foco no campo Título.
+- **RF19 — Lembretes agendáveis por Notificação:** Permitir agendar dia e hora futuros (`DatePickerDialog` + `TimePickerDialog` + `AlarmManager` + `ReminderReceiver`) para disparar notificação do sistema (`NotificationChannel` + `BigTextStyle` + ícone monocromático da logo `ic_stat_ideario`); ao tocar na notificação, abrir diretamente os detalhes daquela ideia via `PendingIntent` + `TaskStackBuilder`.
 - **RF20 — Modo Claro e Modo Escuro (Tema Nebulosa):** Adaptar automaticamente toda a interface ao tema do sistema Android (`values/` e `values-night/`) e oferecer botão de alternância manual entre **Nebulosa Cristal (Claro)** e **Nebulosa Neon (Escuro)**, persistindo a escolha em `SharedPreferences`.
 
 ---
@@ -155,12 +156,12 @@ O **Ideário Mobile** adota uma identidade visual autoral batizada de **Sistema 
 
 - **RN01 — Campos obrigatórios e sanitização:** Título, descrição e categoria são obrigatórios; espaços extras nas extremidades devem ser removidos (`trim()`) e entradas vazias rejeitadas com aviso claro.
 - **RN02 — Bloqueio de edição de concluídas:** Ideias com status `Concluida` não podem ser editadas; o botão Editar permanece oculto e qualquer tentativa direta de edição é bloqueada com mensagem ao usuário.
-- **RN03 — Ocultação padrão de arquivadas:** A listagem principal oculta ideias `Arquivada` quando o filtro de status está vazio, exibindo o contador de arquivadas disponíveis via filtro.
+- **RN03 — Ocultação padrão de arquivadas:** A listagem principal oculta ideias `Arquivada` quando o filtro de status está em *Ativas*, exibindo o contador de arquivadas disponíveis via filtro.
 - **RN04 — Confirmação em ações críticas:** Arquivamento e exclusão exigem confirmação via `AlertDialog` antes de persistir a alteração.
 - **RN05 — Consistência no ciclo de vida:** Dashboard e listagem recarregam os dados atualizados em `onResume()`.
-- **RN06 — Integridade de arquivos de mídia:** Arquivos vazios (`length() == 0`, gerados quando o usuário cancela câmera/gravação) devem ser ignorados e descartados; ao excluir uma ideia, arquivos exclusivos (rascunho e áudio) são limpos para evitar lixo no armazenamento.
-- **RN07 — Controle de disparo da Ideia Instantânea (Giroscópio):** O sensor é registrado apenas em `onResume()` e desregistrado em `onPause()`, respeita cooldown mínimo (ex.: 3 segundos) e não dispara se o usuário já estiver na tela de formulário (`FormIdeiaActivity`).
-- **RN08 — Resiliência a falhas e permissões negadas:** Nenhuma falha de permissão, hardware ausente, arquivo corrompido ou falta de Internet pode fechar o aplicativo (crash); toda exceção prevista deve ser capturada, registrada em log e comunicada ao usuário em linguagem clara.
+- **RN06 — Integridade de arquivos de mídia:** Arquivos vazios (`length() == 0`, gerados quando o usuário cancela câmera/gravação) são descartados; ao cancelar o formulário ou excluir uma ideia, arquivos exclusivos (rascunho e áudio) são limpos automaticamente para evitar lixo no armazenamento.
+- **RN07 — Controle de disparo pelo Giroscópio:** O sensor é registrado apenas em `onResume()` da `MainActivity` e desregistrado em `onPause()`, respeita cooldown mínimo de 3 segundos e não dispara se o usuário já estiver no formulário (`IdeaFormActivity`).
+- **RN08 — Resiliência a falhas e permissões negadas:** Nenhuma falha de permissão, hardware ausente, arquivo corrompido ou falta de Internet pode fechar o aplicativo (crash); toda exceção prevista é capturada, registrada em log e comunicada ao usuário em linguagem clara.
 
 ---
 
@@ -168,43 +169,38 @@ O **Ideário Mobile** adota uma identidade visual autoral batizada de **Sistema 
 
 ### Plataforma, Arquitetura e Desempenho
 - **RNF01 — Stack Android:** Java (JDK 11), Gradle Kotlin DSL (`*.gradle.kts`), Version Catalog (`libs.versions.toml`, AGP 9.4.1), `minSdk 23` (Android 6.0) e `targetSdk`/`compileSdk 37`.
-- **RNF02 — Arquitetura preparada para evolução:** Camadas `model`, `dao`, `canvas`, `ui` e `utils`, mantendo compatibilidade de domínio com a API do Ideário Web para futura integração.
+- **RNF02 — Arquitetura preparada para evolução:** Camadas `model`, `dao`, `service`, `canvas`, `ui` e `utils`, mantendo compatibilidade de domínio com a API do Ideário Web para futura integração.
 - **RNF03 — Operação Offline-First:** Todo o CRUD, busca/filtros, foto, vídeo, áudio e rascunho funcionam sem Internet; Internet é necessária apenas para tiles do mapa (`osmdroid`), geocodificação reversa e (futuramente) sincronização web.
-- **RNF04 — Gestão de recursos e threads:** Fechamento garantido de `Cursor` em blocos `finally`, liberação de `MediaRecorder`/`MediaPlayer`/`VideoView` em `onStop`/`onDestroy`, desregistro de sensores/GPS em `onPause`, decodificação segura de `Bitmap` (evitando `OutOfMemoryError`) e execução de chamadas HTTP fora da *Main Thread*.
-- **RNF05 — Compatibilidade de sensores:** Fallback automático do giroscópio para acelerômetro caso o aparelho/emulador não possua `TYPE_GYROSCOPE`.
+- **RNF04 — Gestão de recursos e threads:** Fechamento garantido de `Cursor` em blocos `finally`, liberação de `MediaRecorder`/`MediaPlayer`/`VideoView` em `onStop`/`onDestroy`, desregistro de sensores/GPS em `onPause`, decodificação segura de `Bitmap` (evitando `OutOfMemoryError`), execução de chamadas HTTP e importação de mídia fora da *Main Thread* e respeito a `displayCutout()` em modo paisagem.
+- **RNF05 — Compatibilidade de sensores:** Fallback automático do giroscópio para acelerômetro caso o aparelho não possua `TYPE_GYROSCOPE` (coberto por testes JUnit).
 
 ### Tratamento de Erros (Defensivo em Todas as Camadas)
 - **RNF06 — Tratamento abrangente de exceções:**
-  - **UI/Formulários:** validações inline (`setError` + `requestFocus`), proteção contra cliques duplicados e validação de extras vindos de `Intent` (nunca assumir que `getSerializableExtra` ou `id` não são nulos).
-  - **Banco de Dados (DAO):** todos os métodos protegidos com `try/catch/finally`, retorno estruturado de erro/sucesso e logs técnicos via `Log.e` sem exibir stack traces ao usuário.
-  - **Hardware, Mídia e Arquivos:** verificação prévia de disponibilidade de hardware (`PackageManager.hasSystemFeature`), verificação se existe app de câmera para resolver a `Intent`, captura de `IOException`, `SecurityException`, `IllegalStateException` (especialmente em `MediaRecorder`/`MediaPlayer`) e checagem de existência de arquivos antes de abrir.
-  - **Rede/Internet:** timeouts explícitos (`connectTimeout`/`readTimeout`), checagem de status HTTP, tratamento de resposta vazia/JSON inválido e fallback exibindo coordenadas formatadas caso a geocodificação falhe.
+    - **UI/Formulários:** validações inline (`setError` + `requestFocus`), proteção contra cliques duplicados, preservação de anexos em `onSaveInstanceState` e validação de extras vindos de `Intent`.
+    - **Banco de Dados (DAO):** todos os métodos protegidos com `try/catch/finally`, retorno estruturado (`OperationResult<T>`) e logs técnicos via `Log.e` sem exibir stack traces ao usuário.
+    - **Hardware, Mídia e Arquivos:** verificação de app de câmera para resolver `Intent`, captura de `IOException`, `SecurityException`, `IllegalStateException` e checagem de existência/tamanho dos arquivos antes de abrir.
+    - **Rede/Internet:** timeouts explícitos (`connectTimeout`/`readTimeout` de 5s), checagem de status HTTP, tratamento de resposta vazia/JSON inválido e fallback exibindo coordenadas formatadas caso a geocodificação falhe.
 
 ### Segurança de Dados
-- **RNF07 — Prevenção contra SQL Injection:** 100% das consultas, atualizações e exclusões no SQLite devem usar **parâmetros vinculados (`?` + `selectionArgs`)** e `ContentValues`, nunca concatenação direta de strings SQL com entrada do usuário.
-- **RNF08 — Isolamento de dados e arquivos:** Banco armazenado no diretório interno privado do aplicativo e mídias salvas no armazenamento privado do app (`getExternalFilesDir`), sem exigir permissões amplas de leitura global de arquivos.
-- **RNF09 — Compartilhamento seguro de URIs e componentes:** Uso exclusivo de `FileProvider` (`content://`) com `android:exported="false"` e `android:grantUriPermissions="true"` (permissões temporárias por `Intent`); todas as `Activities` secundárias declaradas com `android:exported="false"`.
-- **RNF10 — Proteção em trânsito e de backup:** Comunicação externa via **HTTPS** (evitando tráfego em texto claro sempre que suportado); configuração explícita de `android:allowBackup="false"` (ou regras restritas em `backup_rules.xml`/`data_extraction_rules.xml`) para evitar extração indevida de dados locais; nenhuma credencial/segredo hardcoded e sem logar dados privados sensíveis.
+- **RNF07 — Prevenção contra SQL Injection:** 100% das consultas, atualizações e exclusões no SQLite utilizam **parâmetros vinculados (`?` + `selectionArgs`)** e `ContentValues`, nunca concatenação direta de strings SQL com entrada do usuário.
+- **RNF08 — Isolamento de dados e arquivos:** Banco armazenado no diretório interno privado do aplicativo e mídias salvas no armazenamento privado do app (`getExternalFilesDir(null)/media/`), sem exigir permissões amplas de leitura global de arquivos.
+- **RNF09 — Compartilhamento seguro de URIs e componentes:** Uso exclusivo de `FileProvider` (`content://`) com `android:exported="false"` e `android:grantUriPermissions="true"`; todas as `Activities` secundárias e `ReminderReceiver` declarados com `android:exported="false"`.
+- **RNF10 — Proteção em trânsito e de backup:** Comunicação externa via **HTTPS**; configuração explícita de `android:allowBackup="false"` para evitar extração indevida de dados locais; nenhuma credencial/segredo hardcoded.
 
 ### Qualidade, Testes e Portabilidade
-- **RNF11 — Qualidade verificável e registro de testes:** Cada etapa concluída deve passar por bateria de testes documentada e o projeto completo por teste fim a fim registrado em `docs/testes/`.
-- **RNF12 — Portabilidade de build:** Compilação limpa via `./gradlew assembleDebug` e `./gradlew test`, com `.gitignore` apropriado (sem `local.properties`, `build/` ou arquivos temporários).
+- **RNF11 — Qualidade verificável e registro de testes:** Cada etapa concluída passa por bateria de testes documentada e o projeto completo por teste fim a fim registrado em `docs/qa/04_plano_e_registro_de_testes.md`.
+- **RNF12 — Portabilidade de build:** Compilação limpa via `./gradlew clean test assembleDebug`, com `.gitignore` apropriado (sem `local.properties`, `build/` ou arquivos temporários do IDE).
 
 ---
 
 ## 8. Estratégia de Testes por Etapa e Testes Totais (Com Registro)
 
-Para garantir qualidade de engenharia e rastreabilidade completa, o desenvolvimento seguirá um protocolo formal de testes:
+Para garantir qualidade de engenharia e rastreabilidade completa, o desenvolvimento seguiu um protocolo formal de testes:
 
-1. **Testes por Etapa (Incrementais):**
-   - Ao final de **cada etapa** (ex.: Etapa Banco/DAO, Etapa CRUD/UI, Etapa Câmera Foto+Vídeo, Etapa Microfone, Etapa Rascunho Canvas, Etapa GPS+Mapa+Internet, Etapa Giroscópio Ideia Instantânea, Etapa Notificações), serão executados:
-     - **Compilação e testes unitários automatizados** (`./gradlew assembleDebug` e `./gradlew test`);
-     - **Roteiro de testes manuais guiados** no emulador/dispositivo real cobrindo caminho feliz **e** cenários de erro/permissão negada.
-   - Os resultados de cada etapa serão registrados em um arquivo dedicado em `docs/testes/registro-testes-etapas.md` (contendo ID do teste, cenário, passo a passo, resultado esperado, resultado obtido, aparelho/Android testado, data e eventuais correções realizadas).
-
-2. **Teste Total Integrado (End-to-End — Pré-Entrega):**
-   - Após todas as etapas prontas, execução de uma bateria completa validando o aplicativo inteiro de ponta a ponta: fluxos combinados (ex.: abrir *Ideia Instantânea* pelo giroscópio → anexar foto, vídeo, áudio, rascunho e GPS → salvar → visualizar no Mapa → disparar notificação → reabrir pela notificação → concluir → validar bloqueio de edição → arquivar → excluir), rotação de tela, modo avião (offline) e recusa de todas as permissões.
-   - Registro final consolidado em `docs/testes/relatorio-teste-total.md`.
+1. **Testes Unitários (JUnit — `ENV-02`):** 15 testes automatizados em `IdeaFilterServiceTest` (10) e `GyroscopeHelperTest` (5) executados via `./gradlew test`.
+2. **Testes por Etapa (Incrementais — `ENV-01` Samsung Galaxy S24 Ultra):** 45 casos de teste (`CT-E1` a `CT-E8`) cobrindo caminho feliz, rotação de tela, modo offline e permissões negadas.
+3. **Teste Total Integrado (End-to-End — Pré-Entrega):** 3 baterias completas (`E2E-01`, `E2E-02` e `E2E-03`) validando toda a jornada multimídia, resiliência e build limpo.
+4. Todos os resultados e defeitos encontrados/corrigidos (`BUG-01` a `BUG-04`) estão registrados em **`docs/qa/04_plano_e_registro_de_testes.md`**.
 
 ---
 
@@ -212,19 +208,19 @@ Para garantir qualidade de engenharia e rastreabilidade completa, o desenvolvime
 
 | Critério do Enunciado / Projeto de Aula | RFs Relacionados | Como é atendido no Ideário Mobile |
 |---|---|---|
-| **Eventos e ligação XML ↔ Java** *(Calculadora)* | RF01, RF05, RF07 | Dashboard interativo, busca, filtros por `Spinner` e formulários validados |
-| **Desenho em View customizada** *(SimplePaint)* | RF14 | `RascunhoActivity` + `ViewCanvas` com `Path.quadTo`, múltiplas cores e export PNG |
-| **SQLite + Model + DAO + ContextMenu** *(AppCadProdutos)* | RF02–RF09 | `DatabaseHelper`, `CategoriaDAO`, `IdeiaDAO`, `Serializable` via `Intent`, `ListView` e `ContextMenu` |
-| **Câmera (Foto + Vídeo) + `FileProvider` + Galeria** *(AppUseCamera)* | RF10, RF11, RF12 | Captura de foto (`.jpg`), gravação de vídeo (`.mp4`) e galeria interna de mídias |
-| **Notificações + Canal + `PendingIntent`** *(LembreteInteligente)* | RF19 | `NotificationChannel` (`canal_lembretes`), `POST_NOTIFICATIONS` (API 33+) e abertura dos detalhes |
-| **Mapas (`osmdroid`) + GPS** *(SmartWalk)* | RF15, RF17 | `LocationManager` capturando coordenadas + `MapaIdeiasActivity` com marcadores clicáveis |
-| **Hardware: Câmera** | RF10, RF11, RF12 | Foto de referência e vídeo curto anexados e visualizáveis na ideia |
-| **Hardware: Microfone** | RF13 | Gravação (`MediaRecorder`) e reprodução (`MediaPlayer`) de nota de voz |
-| **Hardware: GPS** | RF15, RF17 | Localização de onde cada insight nasceu |
-| **Hardware: Giroscópio** | RF18 | **Ideia Instantânea** — gesto de giro/agitação abre imediatamente o cadastro de nova ideia |
-| **Hardware: Internet** | RF16, RF17 | Tiles OpenStreetMap (`osmdroid`) + consulta HTTPS Nominatim para nome do local (e preparo para API Web) |
+| **Eventos e ligação XML ↔ Java** *(Calculadora)* | RF01, RF05, RF07 | Dashboard interativo, busca, filtros por `Spinner`, Dock de anexos e formulários validados |
+| **Desenho em View customizada** *(SimplePaint)* | RF14 | `SketchActivity` + `SketchCanvasView` com `Path.quadTo`, 5 cores Nebulosa, 3 espessuras e export PNG |
+| **SQLite + Model + DAO + ContextMenu** *(AppCadProdutos)* | RF02–RF09 | `DatabaseHelper`, `CategoryDao`, `IdeaDao`, `IdeaModel` (`Serializable`), `ListView` e `ContextMenu` |
+| **Câmera (Foto + Vídeo) + `FileProvider` + Galeria** *(AppUseCamera)* | RF10, RF11, RF12 | Captura de foto (`.jpg`), gravação de vídeo (`.mp4`), galeria interna com miniaturas e `PickVisualMedia` |
+| **Notificações + Canal + `PendingIntent`** *(LembreteInteligente)* | RF19 | `NotificationHelper` (`canal_lembretes`), `AlarmManager`, `ReminderReceiver`, ícone monocromático e `TaskStackBuilder` |
+| **Mapas (`osmdroid`) + GPS** *(SmartWalk)* | RF15, RF17 | `LocationManager` capturando coordenadas + `IdeaMapActivity` com marcadores clicáveis |
+| **Hardware: Câmera** | RF10, RF11, RF12 | Foto de referência (com EXIF) e vídeo curto anexados e reproduzíveis na ideia |
+| **Hardware: Microfone** | RF13 | Gravador estilo WhatsApp (`MediaRecorder`) e reprodução com `SeekBar` (`MediaPlayer`) |
+| **Hardware: GPS** | RF15, RF17 | Localização de onde cada insight nasceu + atualização automática de endereço offline→online |
+| **Hardware: Giroscópio** | RF18 | Abertura rápida de **Nova Ideia** por gesto com vibração tátil e fallback para acelerômetro |
+| **Hardware: Internet** | RF16, RF17 | Tiles OpenStreetMap (`osmdroid`) + consulta HTTPS Nominatim para nome do local |
 
 ---
 
 > [!NOTE]
-> Este documento corresponde a `docs/01-concept-and-requirements.md` no seu repositório Android e serve como contrato oficial para as próximas fases (**Modelagem/Arquitetura**, **Identidade Visual/Logo**, **Implementação** e **Registro de Testes**).
+> Documento revisado e consolidado para a entrega da Release `v1.0.0` em `docs/01_concepcao_e_requisitos.md`.
