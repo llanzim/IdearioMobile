@@ -7,7 +7,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,6 +26,7 @@ import br.edu.uemg.ideariomobile.model.Priority;
 import br.edu.uemg.ideariomobile.ui.IdeaDetailActivity;
 import br.edu.uemg.ideariomobile.ui.IdeaFormActivity;
 import br.edu.uemg.ideariomobile.ui.IdeaListActivity;
+import br.edu.uemg.ideariomobile.ui.IdeaMapActivity;
 import br.edu.uemg.ideariomobile.utils.BadgeStyleHelper;
 import br.edu.uemg.ideariomobile.utils.ThemeHelper;
 
@@ -91,7 +91,7 @@ public class MainActivity extends AppCompatActivity {
         txtSeeAllIdeas.setOnClickListener(v -> openList(null, null));
         btnNavIdeas.setOnClickListener(v -> openList(null, null));
         btnNavMap.setOnClickListener(v ->
-                Toast.makeText(this, R.string.msg_map_coming_soon, Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, IdeaMapActivity.class)));
     }
 
     @Override

@@ -66,6 +66,10 @@
             android:name=".ui.SketchActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.IdeaMapActivity"
+            android:exported="false" />
+
         <!-- FileProvider seguro para compartilhar fotos e vídeos com a câmera (content://) -->
         <provider
             android:name="androidx.core.content.FileProvider"

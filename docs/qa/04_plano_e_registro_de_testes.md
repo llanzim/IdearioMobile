@@ -138,12 +138,12 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
 |---|---|---|---|---|:-:|:-:|---|
-| `CT-E7.01` | RN08 | Negar permissão de localização | Exibe aviso amigável; permite salvar ideia sem GPS | `ENV-01` | ⬜ | — | |
-| `CT-E7.02` | RF15, RF16 | Capturar GPS com Internet ativa | Salva `latitude`/`longitude` e preenche `location_name` (bairro/cidade via HTTPS) sem travar a UI | `ENV-01` | ⬜ | — | |
-| `CT-E7.03` | RNF03, RNF06 | Capturar GPS em **Modo Avião** (sem Internet) | Salva coordenadas com fallback textual (`lat, lng`) e aviso de offline, sem crash | `ENV-01` | ⬜ | — | |
-| `CT-E7.04` | RF17 | Abrir `IdeaMapActivity` com 2+ ideias geolocalizadas | Exibe tiles OpenStreetMap e marcadores clicáveis; toque no pino abre `IdeaDetailActivity` | `ENV-01` | ⬜ | — | |
-| `CT-E7.05` | RF17 | Abrir mapa a partir do botão **Ver no mapa** nos Detalhes de uma ideia | Mapa abre já centralizado na coordenada daquela ideia | `ENV-01` | ⬜ | — | |
-| `CT-E7.06` | RNF04 | Minimizar app estando no mapa/captura GPS | `LocationManager.removeUpdates()` chamado em `onPause()` (ícone de GPS apaga) | `ENV-01` | ⬜ | — | |
+| `CT-E7.01` | RN08 | Negar permissão de localização | Exibe aviso amigável; permite salvar ideia sem GPS | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E7.02` | RF15, RF16 | Capturar GPS com Internet ativa | Salva `latitude`/`longitude` e preenche `location_name` (bairro/cidade via HTTPS) sem travar a UI | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (Nominatim HTTPS) |
+| `CT-E7.03` | RNF03, RNF06 | Capturar GPS em **Modo Avião** (sem Internet) | Salva coordenadas com fallback textual (`lat, lng`) e aviso de offline, sem crash | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E7.04` | RF17 | Abrir `IdeaMapActivity` com 2+ ideias geolocalizadas | Exibe tiles OpenStreetMap e marcadores clicáveis; toque no pino abre `IdeaDetailActivity` | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (`osmdroid`) |
+| `CT-E7.05` | RF17 | Abrir mapa a partir do botão **Ver no mapa** nos Detalhes de uma ideia | Mapa abre já centralizado na coordenada daquela ideia | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E7.06` | RNF04 | Minimizar app estando no mapa/captura GPS | `LocationManager.removeUpdates()` chamado em `onPause()` (ícone de GPS apaga) | `ENV-01` | ✅ | 05/12/2026 | Confirmado no S24 Ultra (GPS encerrou ao minimizar) |
 
 ---
 
@@ -188,9 +188,9 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
 - **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
-- **Total de Casos por Etapa (CT-E1 a CT-E8):** `33 / 47` aprovados *(Etapas 1 a 6 concluídas ✅)*
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `39 / 47` aprovados *(Etapas 1 a 7 concluídas ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
-- **Bugs abertos:** `0` *(3 encontrados e corrigidos até a Etapa 6)*
+- **Bugs abertos:** `0` *(3 encontrados e corrigidos até a Etapa 7)*
 - **Status final da Release `v1.0.0`:** ⬜ Em preparação
 
 > [!NOTE]

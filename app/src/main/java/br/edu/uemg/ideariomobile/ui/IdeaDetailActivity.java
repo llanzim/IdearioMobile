@@ -36,6 +36,7 @@ import br.edu.uemg.ideariomobile.model.OperationResult;
 import br.edu.uemg.ideariomobile.utils.AudioHelper;
 import br.edu.uemg.ideariomobile.utils.BadgeStyleHelper;
 import br.edu.uemg.ideariomobile.utils.DateFormatHelper;
+import br.edu.uemg.ideariomobile.utils.GeocodingHelper;
 import br.edu.uemg.ideariomobile.utils.MediaFileHelper;
 import br.edu.uemg.ideariomobile.utils.ThemeHelper;
 
@@ -86,6 +87,11 @@ public class IdeaDetailActivity extends AppCompatActivity {
     private MaterialCardView cardDetailSketchSurface;
     private ImageView imgDetailSketch;
     private TextView txtSketchMissing;
+
+    // Localização (GPS)
+    private MaterialCardView cardDetailLocation;
+    private TextView txtDetailLocationName;
+    private TextView txtDetailLocationCoords;
 
     private final AudioHelper audioHelper = new AudioHelper();
     private final Handler audioProgressHandler = new Handler(Looper.getMainLooper());
@@ -158,6 +164,11 @@ public class IdeaDetailActivity extends AppCompatActivity {
         imgDetailSketch = findViewById(R.id.imgDetailSketch);
         txtSketchMissing = findViewById(R.id.txtSketchMissing);
 
+        cardDetailLocation = findViewById(R.id.cardDetailLocation);
+        txtDetailLocationName = findViewById(R.id.txtDetailLocationName);
+        txtDetailLocationCoords = findViewById(R.id.txtDetailLocationCoords);
+        MaterialButton btnViewOnMap = findViewById(R.id.btnViewOnMap);
+
         MediaController controller = new MediaController(this);
         controller.setAnchorView(videoDetailPlayer);
         videoDetailPlayer.setMediaController(controller);
@@ -204,6 +215,7 @@ public class IdeaDetailActivity extends AppCompatActivity {
         btnDelete.setOnClickListener(v -> confirmDelete());
         btnToggleVideo.setOnClickListener(v -> toggleVideoPlayback());
         btnToggleAudio.setOnClickListener(v -> toggleAudioPlayback());
+        btnViewOnMap.setOnClickListener(v -> openOnMap());
     }
 
     @Override
@@ -280,6 +292,7 @@ public class IdeaDetailActivity extends AppCompatActivity {
         bindVideoSection();
         bindAudioSection();
         bindSketchSection();
+        bindLocationSection();
     }
 
     private void bindPhotoSection() {
@@ -484,6 +497,36 @@ public class IdeaDetailActivity extends AppCompatActivity {
                 txtSketchMissing,
                 ColorStateList.valueOf(ContextCompat.getColor(this, R.color.badge_amber_bg))
         );
+    }
+
+    private void bindLocationSection() {
+        if (!currentIdea.hasLocation()) {
+            cardDetailLocation.setVisibility(View.GONE);
+            return;
+        }
+        cardDetailLocation.setVisibility(View.VISIBLE);
+        String coords = GeocodingHelper.formatCoordinates(
+                currentIdea.getLatitude(),
+                currentIdea.getLongitude()
+        );
+        String name = currentIdea.getLocationName();
+        if (name != null && !name.trim().isEmpty() && !name.equals(coords)) {
+            txtDetailLocationName.setText(name);
+            txtDetailLocationCoords.setText(coords);
+            txtDetailLocationCoords.setVisibility(View.VISIBLE);
+        } else {
+            txtDetailLocationName.setText(coords);
+            txtDetailLocationCoords.setVisibility(View.GONE);
+        }
+    }
+
+    private void openOnMap() {
+        if (currentIdea == null || !currentIdea.hasLocation()) {
+            return;
+        }
+        Intent intent = new Intent(this, IdeaMapActivity.class);
+        intent.putExtra(IdeaMapActivity.EXTRA_FOCUS_IDEA_ID, currentIdea.getId());
+        startActivity(intent);
     }
 
     private void openEdit() {

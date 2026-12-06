@@ -1,9 +1,13 @@
 package br.edu.uemg.ideariomobile.ui;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -46,6 +50,7 @@ import br.edu.uemg.ideariomobile.model.OperationResult;
 import br.edu.uemg.ideariomobile.model.Priority;
 import br.edu.uemg.ideariomobile.service.IdeaFilterService;
 import br.edu.uemg.ideariomobile.utils.AudioHelper;
+import br.edu.uemg.ideariomobile.utils.GeocodingHelper;
 import br.edu.uemg.ideariomobile.utils.MediaFileHelper;
 import br.edu.uemg.ideariomobile.utils.ThemeHelper;
 
@@ -62,6 +67,10 @@ public class IdeaFormActivity extends AppCompatActivity {
     private static final String STATE_SKETCH_PATH = "state_sketch_path";
     private static final String STATE_INITIAL_SKETCH_PATH = "state_initial_sketch_path";
     private static final String STATE_SESSION_SKETCH_PATHS = "state_session_sketch_paths";
+    private static final String STATE_HAS_LOCATION = "state_has_location";
+    private static final String STATE_LATITUDE = "state_latitude";
+    private static final String STATE_LONGITUDE = "state_longitude";
+    private static final String STATE_LOCATION_NAME = "state_location_name";
     private static final String STATE_PENDING_PHOTO_PATH = "state_pending_photo_path";
     private static final String STATE_PENDING_VIDEO_PATH = "state_pending_video_path";
     private static final String STATE_PENDING_CAMERA_ACTION = "state_pending_camera_action";
@@ -69,6 +78,7 @@ public class IdeaFormActivity extends AppCompatActivity {
     private static final int ACTION_NONE = 0;
     private static final int ACTION_PHOTO = 1;
     private static final int ACTION_VIDEO = 2;
+    private static final long GPS_TIMEOUT_MS = 6000L;
 
     private EditText edtTitle;
     private EditText edtDescription;
@@ -93,6 +103,10 @@ public class IdeaFormActivity extends AppCompatActivity {
     private LinearLayout containerSketchPreview;
     private ImageView imgFormSketchPreview;
 
+    private MaterialButton btnCaptureLocation;
+    private LinearLayout containerLocationPreview;
+    private TextView txtFormLocationInfo;
+
     private IdeaDao ideaDao;
     private CategoryDao categoryDao;
     private List<CategoryModel> categories = new ArrayList<>();
@@ -108,6 +122,10 @@ public class IdeaFormActivity extends AppCompatActivity {
     private String initialSketchPath = null;
     private ArrayList<String> sessionSketchPaths = new ArrayList<>();
 
+    private Double currentLatitude = null;
+    private Double currentLongitude = null;
+    private String currentLocationName = null;
+
     private boolean savedSuccessfully = false;
 
     private String pendingPhotoPath = null;
@@ -115,8 +133,11 @@ public class IdeaFormActivity extends AppCompatActivity {
     private int pendingCameraAction = ACTION_NONE;
 
     private final AudioHelper audioHelper = new AudioHelper();
-    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private long recordingStartMs = 0L;
+
+    private LocationManager locationManager;
+    private boolean requestingLocation = false;
 
     private final Runnable timerRunnable = new Runnable() {
         @Override
@@ -124,8 +145,39 @@ public class IdeaFormActivity extends AppCompatActivity {
             if (audioHelper.isRecording()) {
                 long elapsed = SystemClock.elapsedRealtime() - recordingStartMs;
                 txtRecordingTimer.setText("🔴 Gravando… " + AudioHelper.formatDuration(elapsed));
-                timerHandler.postDelayed(this, 500);
+                mainHandler.postDelayed(this, 500);
             }
+        }
+    };
+
+    private final LocationListener locationListener = new LocationListener() {
+        @Override
+        public void onLocationChanged(@NonNull Location location) {
+            stopLocationUpdates();
+            onLocationAcquired(location);
+        }
+
+        @Override
+        public void onProviderDisabled(@NonNull String provider) { }
+
+        @Override
+        public void onProviderEnabled(@NonNull String provider) { }
+    };
+
+    private final Runnable gpsTimeoutRunnable = () -> {
+        if (!requestingLocation) {
+            return;
+        }
+        stopLocationUpdates();
+        Location fallback = getBestLastKnownLocation();
+        if (fallback != null) {
+            onLocationAcquired(fallback);
+        } else {
+            Toast.makeText(
+                    this,
+                    "Não foi possível obter sinal de GPS agora. Tente próximo a uma janela ou ao ar livre.",
+                    Toast.LENGTH_LONG
+            ).show();
         }
     };
 
@@ -155,6 +207,21 @@ public class IdeaFormActivity extends AppCompatActivity {
                     Toast.makeText(
                             this,
                             "Permissão de microfone negada. Você ainda pode preencher e salvar sua ideia normalmente.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+            });
+
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                Boolean fine = result.get(Manifest.permission.ACCESS_FINE_LOCATION);
+                Boolean coarse = result.get(Manifest.permission.ACCESS_COARSE_LOCATION);
+                if (Boolean.TRUE.equals(fine) || Boolean.TRUE.equals(coarse)) {
+                    startLocationCapture();
+                } else {
+                    Toast.makeText(
+                            this,
+                            "Permissão de localização negada. Você ainda pode preencher e salvar sua ideia sem GPS.",
                             Toast.LENGTH_LONG
                     ).show();
                 }
@@ -234,6 +301,7 @@ public class IdeaFormActivity extends AppCompatActivity {
 
         ideaDao = new IdeaDao(this);
         categoryDao = new CategoryDao(this);
+        locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
 
         TextView txtHeader = findViewById(R.id.txtFormHeader);
         TextView txtInstantBanner = findViewById(R.id.txtInstantBanner);
@@ -261,6 +329,10 @@ public class IdeaFormActivity extends AppCompatActivity {
         containerSketchPreview = findViewById(R.id.containerSketchPreview);
         imgFormSketchPreview = findViewById(R.id.imgFormSketchPreview);
 
+        btnCaptureLocation = findViewById(R.id.btnCaptureLocation);
+        containerLocationPreview = findViewById(R.id.containerLocationPreview);
+        txtFormLocationInfo = findViewById(R.id.txtFormLocationInfo);
+
         MaterialButton btnTakePhoto = findViewById(R.id.btnTakePhoto);
         MaterialButton btnPickPhoto = findViewById(R.id.btnPickPhoto);
         MaterialButton btnRemovePhoto = findViewById(R.id.btnRemovePhoto);
@@ -269,6 +341,7 @@ public class IdeaFormActivity extends AppCompatActivity {
         MaterialButton btnRemoveVideo = findViewById(R.id.btnRemoveVideo);
         MaterialButton btnRemoveAudio = findViewById(R.id.btnRemoveAudio);
         MaterialButton btnRemoveSketch = findViewById(R.id.btnRemoveSketch);
+        MaterialButton btnRemoveLocation = findViewById(R.id.btnRemoveLocation);
 
         setupSpinners();
 
@@ -315,6 +388,11 @@ public class IdeaFormActivity extends AppCompatActivity {
             ArrayList<String> restoredSketches = savedInstanceState.getStringArrayList(STATE_SESSION_SKETCH_PATHS);
             if (restoredSketches != null) {
                 sessionSketchPaths = restoredSketches;
+            }
+            if (savedInstanceState.getBoolean(STATE_HAS_LOCATION, false)) {
+                currentLatitude = savedInstanceState.getDouble(STATE_LATITUDE);
+                currentLongitude = savedInstanceState.getDouble(STATE_LONGITUDE);
+                currentLocationName = savedInstanceState.getString(STATE_LOCATION_NAME);
             }
             pendingPhotoPath = savedInstanceState.getString(STATE_PENDING_PHOTO_PATH);
             pendingVideoPath = savedInstanceState.getString(STATE_PENDING_VIDEO_PATH);
@@ -372,6 +450,15 @@ public class IdeaFormActivity extends AppCompatActivity {
             currentSketchPath = null;
             updateMediaPreviews();
         });
+
+        btnCaptureLocation.setOnClickListener(v -> onCaptureLocationClicked());
+        btnRemoveLocation.setOnClickListener(v -> {
+            stopLocationUpdates();
+            currentLatitude = null;
+            currentLongitude = null;
+            currentLocationName = null;
+            updateMediaPreviews();
+        });
     }
 
     @Override
@@ -385,15 +472,29 @@ public class IdeaFormActivity extends AppCompatActivity {
         outState.putString(STATE_SKETCH_PATH, currentSketchPath);
         outState.putString(STATE_INITIAL_SKETCH_PATH, initialSketchPath);
         outState.putStringArrayList(STATE_SESSION_SKETCH_PATHS, sessionSketchPaths);
+        boolean hasLoc = currentLatitude != null && currentLongitude != null;
+        outState.putBoolean(STATE_HAS_LOCATION, hasLoc);
+        if (hasLoc) {
+            outState.putDouble(STATE_LATITUDE, currentLatitude);
+            outState.putDouble(STATE_LONGITUDE, currentLongitude);
+            outState.putString(STATE_LOCATION_NAME, currentLocationName);
+        }
         outState.putString(STATE_PENDING_PHOTO_PATH, pendingPhotoPath);
         outState.putString(STATE_PENDING_VIDEO_PATH, pendingVideoPath);
         outState.putInt(STATE_PENDING_CAMERA_ACTION, pendingCameraAction);
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        // RNF04 / CT-E7.06: libera o GPS sempre que a tela perde foco
+        stopLocationUpdates();
+    }
+
+    @Override
     protected void onStop() {
         super.onStop();
-        timerHandler.removeCallbacks(timerRunnable);
+        mainHandler.removeCallbacks(timerRunnable);
         if (audioHelper.isRecording()) {
             audioHelper.cancelRecording();
             resetRecordingUi();
@@ -405,10 +506,10 @@ public class IdeaFormActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        timerHandler.removeCallbacks(timerRunnable);
+        mainHandler.removeCallbacks(timerRunnable);
+        stopLocationUpdates();
         audioHelper.releaseAll();
 
-        // Se o usuário fechou o formulário sem salvar (não por rotação), limpa áudios e rascunhos órfãos
         if (isFinishing() && !savedSuccessfully) {
             for (String path : sessionAudioPaths) {
                 MediaFileHelper.deleteFileSafely(path);
@@ -417,6 +518,137 @@ public class IdeaFormActivity extends AppCompatActivity {
                 MediaFileHelper.deleteFileSafely(path);
             }
         }
+    }
+
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void onCaptureLocationClicked() {
+        if (hasLocationPermission()) {
+            startLocationCapture();
+        } else {
+            locationPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private void startLocationCapture() {
+        if (locationManager == null || !hasLocationPermission()) {
+            Toast.makeText(this, "Serviço de localização indisponível.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        boolean gpsEnabled = false;
+        boolean netEnabled = false;
+        try {
+            gpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER);
+            netEnabled = locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+        } catch (RuntimeException ignored) {
+        }
+
+        if (!gpsEnabled && !netEnabled) {
+            Location cached = getBestLastKnownLocation();
+            if (cached != null) {
+                onLocationAcquired(cached);
+                return;
+            }
+            Toast.makeText(this, "Ative a Localização (GPS) nas configurações do celular.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        stopLocationUpdates();
+        requestingLocation = true;
+        btnCaptureLocation.setEnabled(false);
+        btnCaptureLocation.setText("📍 Buscando sinal de GPS…");
+
+        try {
+            if (gpsEnabled) {
+                locationManager.requestLocationUpdates(
+                        LocationManager.GPS_PROVIDER, 1000L, 0f, locationListener, Looper.getMainLooper()
+                );
+            }
+            if (netEnabled) {
+                locationManager.requestLocationUpdates(
+                        LocationManager.NETWORK_PROVIDER, 1000L, 0f, locationListener, Looper.getMainLooper()
+                );
+            }
+            mainHandler.postDelayed(gpsTimeoutRunnable, GPS_TIMEOUT_MS);
+        } catch (RuntimeException e) {
+            stopLocationUpdates();
+            Toast.makeText(this, "Erro ao acessar o GPS do aparelho.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void stopLocationUpdates() {
+        mainHandler.removeCallbacks(gpsTimeoutRunnable);
+        if (locationManager != null && requestingLocation) {
+            try {
+                locationManager.removeUpdates(locationListener);
+            } catch (RuntimeException ignored) {
+            }
+        }
+        requestingLocation = false;
+        if (btnCaptureLocation != null) {
+            btnCaptureLocation.setEnabled(true);
+            btnCaptureLocation.setText(currentLatitude != null
+                    ? "📍 Atualizar localização (GPS)"
+                    : "📍 Capturar localização (GPS)");
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private Location getBestLastKnownLocation() {
+        if (locationManager == null || !hasLocationPermission()) {
+            return null;
+        }
+        String[] providers = {
+                LocationManager.GPS_PROVIDER,
+                LocationManager.NETWORK_PROVIDER,
+                LocationManager.PASSIVE_PROVIDER
+        };
+        Location best = null;
+        for (String provider : providers) {
+            try {
+                Location loc = locationManager.getLastKnownLocation(provider);
+                if (loc != null && (best == null || loc.getTime() > best.getTime())) {
+                    best = loc;
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        return best;
+    }
+
+    private void onLocationAcquired(@NonNull Location location) {
+        currentLatitude = location.getLatitude();
+        currentLongitude = location.getLongitude();
+        String coordsText = GeocodingHelper.formatCoordinates(currentLatitude, currentLongitude);
+        currentLocationName = coordsText;
+        updateMediaPreviews();
+        txtFormLocationInfo.setText("📍 Buscando endereço…\n" + coordsText);
+
+        GeocodingHelper.resolveLocationName(currentLatitude, currentLongitude, (locationName, resolvedOnline) -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            // Só atualiza se o usuário não removeu a localização enquanto buscava
+            if (currentLatitude != null && currentLongitude != null) {
+                currentLocationName = locationName;
+                updateMediaPreviews();
+                if (resolvedOnline) {
+                    Toast.makeText(this, "Localização capturada: " + locationName, Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, "Sem internet: coordenadas salvas em modo offline.", Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     private void onRecordAudioClicked() {
@@ -439,14 +671,14 @@ public class IdeaFormActivity extends AppCompatActivity {
             btnRecordAudio.setText("⏹ Parar gravação");
             txtRecordingTimer.setText("🔴 Gravando… 00:00");
             txtRecordingTimer.setVisibility(View.VISIBLE);
-            timerHandler.post(timerRunnable);
+            mainHandler.post(timerRunnable);
         } else {
             Toast.makeText(this, "Não foi possível iniciar a gravação de voz.", Toast.LENGTH_SHORT).show();
         }
     }
 
     private void stopAudioRecording() {
-        timerHandler.removeCallbacks(timerRunnable);
+        mainHandler.removeCallbacks(timerRunnable);
         String savedPath = audioHelper.stopRecording();
         resetRecordingUi();
         if (savedPath != null) {
@@ -600,6 +832,27 @@ public class IdeaFormActivity extends AppCompatActivity {
             containerSketchPreview.setVisibility(View.GONE);
             btnOpenSketch.setText("🎨 Desenhar rascunho");
         }
+
+        if (currentLatitude != null && currentLongitude != null) {
+            String coords = GeocodingHelper.formatCoordinates(currentLatitude, currentLongitude);
+            String label = (currentLocationName != null && !currentLocationName.trim().isEmpty())
+                    ? currentLocationName
+                    : coords;
+            if (label.equals(coords)) {
+                txtFormLocationInfo.setText("📍 " + coords);
+            } else {
+                txtFormLocationInfo.setText("📍 " + label + "\n" + coords);
+            }
+            containerLocationPreview.setVisibility(View.VISIBLE);
+            if (!requestingLocation) {
+                btnCaptureLocation.setText("📍 Atualizar localização (GPS)");
+            }
+        } else {
+            containerLocationPreview.setVisibility(View.GONE);
+            if (!requestingLocation) {
+                btnCaptureLocation.setText("📍 Capturar localização (GPS)");
+            }
+        }
     }
 
     private void setupSpinners() {
@@ -638,6 +891,9 @@ public class IdeaFormActivity extends AppCompatActivity {
         initialAudioPath = idea.getAudioPath();
         currentSketchPath = idea.getSketchPath();
         initialSketchPath = idea.getSketchPath();
+        currentLatitude = idea.getLatitude();
+        currentLongitude = idea.getLongitude();
+        currentLocationName = idea.getLocationName();
 
         for (int i = 0; i < categories.size(); i++) {
             if (categories.get(i).getId() == idea.getCategoryId()) {
@@ -687,6 +943,7 @@ public class IdeaFormActivity extends AppCompatActivity {
             stopAudioRecording();
         }
         audioHelper.stopPlayback();
+        stopLocationUpdates();
 
         String title = edtTitle.getText().toString().trim();
         String description = edtDescription.getText().toString().trim();
@@ -722,6 +979,9 @@ public class IdeaFormActivity extends AppCompatActivity {
         target.setVideoPath(currentVideoPath);
         target.setAudioPath(currentAudioPath);
         target.setSketchPath(currentSketchPath);
+        target.setLatitude(currentLatitude);
+        target.setLongitude(currentLongitude);
+        target.setLocationName(currentLocationName);
 
         if (editingIdea != null) {
             OperationResult<Boolean> res = ideaDao.update(target);
