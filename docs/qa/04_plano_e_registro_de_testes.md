@@ -126,10 +126,10 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
 |---|---|---|---|---|:-:|:-:|---|
-| `CT-E6.01` | RF14 | Desenhar traço em Ciano, trocar para Violeta e depois Rosa | Todos os traços anteriores permanecem intactos com suas respectivas cores | `ENV-01` | ⬜ | — | |
-| `CT-E6.02` | RF14 | Usar **Desfazer** e **Limpar** no `SketchCanvasView` | Desfazer remove apenas o último traço; Limpar zera todo o quadro | `ENV-01` | ⬜ | — | |
-| `CT-E6.03` | RF14 | Salvar rascunho PNG, salvar ideia e abrir Detalhes (Modo Claro e Escuro) | `SKETCH_*.png` salvo em `media/` e exibido com fundo branco legível nos dois temas | `ENV-01` | ⬜ | — | |
-| `CT-E6.04` | RN06 | Excluir ideia com rascunho anexado | Arquivo `.png` exclusivo removido | `ENV-01` | ⬜ | — | |
+| `CT-E6.01` | RF14 | Desenhar traço em Ciano, trocar para Violeta e depois Rosa | Todos os traços anteriores permanecem intactos com suas respectivas cores | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (paleta 5 cores + espessura) |
+| `CT-E6.02` | RF14 | Usar **Desfazer** e **Limpar** no `SketchCanvasView` | Desfazer remove apenas o último traço; Limpar zera todo o quadro | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E6.03` | RF14 | Salvar rascunho PNG, salvar ideia e abrir Detalhes (Modo Claro e Escuro) | `SKETCH_*.png` salvo em `media/` e exibido com fundo branco legível nos dois temas | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (Claro e Escuro) |
+| `CT-E6.04` | RN06 | Excluir ideia com rascunho anexado | Arquivo `.png` exclusivo removido | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra via Device Explorer |
 
 ---
 
@@ -188,9 +188,9 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
 - **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
-- **Total de Casos por Etapa (CT-E1 a CT-E8):** `29 / 47` aprovados *(Etapas 1 a 5 concluídas ✅)*
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `33 / 47` aprovados *(Etapas 1 a 6 concluídas ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
-- **Bugs abertos:** `0` *(3 encontrados e corrigidos até a Etapa 5)*
+- **Bugs abertos:** `0` *(3 encontrados e corrigidos até a Etapa 6)*
 - **Status final da Release `v1.0.0`:** ⬜ Em preparação
 
 > [!NOTE]

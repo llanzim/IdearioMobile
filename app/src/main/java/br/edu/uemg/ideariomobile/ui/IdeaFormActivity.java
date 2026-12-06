@@ -59,6 +59,9 @@ public class IdeaFormActivity extends AppCompatActivity {
     private static final String STATE_AUDIO_PATH = "state_audio_path";
     private static final String STATE_INITIAL_AUDIO_PATH = "state_initial_audio_path";
     private static final String STATE_SESSION_AUDIO_PATHS = "state_session_audio_paths";
+    private static final String STATE_SKETCH_PATH = "state_sketch_path";
+    private static final String STATE_INITIAL_SKETCH_PATH = "state_initial_sketch_path";
+    private static final String STATE_SESSION_SKETCH_PATHS = "state_session_sketch_paths";
     private static final String STATE_PENDING_PHOTO_PATH = "state_pending_photo_path";
     private static final String STATE_PENDING_VIDEO_PATH = "state_pending_video_path";
     private static final String STATE_PENDING_CAMERA_ACTION = "state_pending_camera_action";
@@ -86,6 +89,10 @@ public class IdeaFormActivity extends AppCompatActivity {
     private MaterialButton btnPlayAudioForm;
     private TextView txtFormAudioInfo;
 
+    private MaterialButton btnOpenSketch;
+    private LinearLayout containerSketchPreview;
+    private ImageView imgFormSketchPreview;
+
     private IdeaDao ideaDao;
     private CategoryDao categoryDao;
     private List<CategoryModel> categories = new ArrayList<>();
@@ -96,6 +103,11 @@ public class IdeaFormActivity extends AppCompatActivity {
     private String currentAudioPath = null;
     private String initialAudioPath = null;
     private ArrayList<String> sessionAudioPaths = new ArrayList<>();
+
+    private String currentSketchPath = null;
+    private String initialSketchPath = null;
+    private ArrayList<String> sessionSketchPaths = new ArrayList<>();
+
     private boolean savedSuccessfully = false;
 
     private String pendingPhotoPath = null;
@@ -194,6 +206,19 @@ public class IdeaFormActivity extends AppCompatActivity {
                 }
             });
 
+    private final ActivityResultLauncher<Intent> sketchLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    String path = result.getData().getStringExtra(SketchActivity.EXTRA_SKETCH_PATH);
+                    if (MediaFileHelper.isValidFile(path)) {
+                        sessionSketchPaths.add(path);
+                        currentSketchPath = path;
+                        updateMediaPreviews();
+                        Toast.makeText(this, "Rascunho anexado!", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeHelper.applySavedTheme(this);
@@ -232,6 +257,10 @@ public class IdeaFormActivity extends AppCompatActivity {
         btnPlayAudioForm = findViewById(R.id.btnPlayAudioForm);
         txtFormAudioInfo = findViewById(R.id.txtFormAudioInfo);
 
+        btnOpenSketch = findViewById(R.id.btnOpenSketch);
+        containerSketchPreview = findViewById(R.id.containerSketchPreview);
+        imgFormSketchPreview = findViewById(R.id.imgFormSketchPreview);
+
         MaterialButton btnTakePhoto = findViewById(R.id.btnTakePhoto);
         MaterialButton btnPickPhoto = findViewById(R.id.btnPickPhoto);
         MaterialButton btnRemovePhoto = findViewById(R.id.btnRemovePhoto);
@@ -239,6 +268,7 @@ public class IdeaFormActivity extends AppCompatActivity {
         MaterialButton btnPickVideo = findViewById(R.id.btnPickVideo);
         MaterialButton btnRemoveVideo = findViewById(R.id.btnRemoveVideo);
         MaterialButton btnRemoveAudio = findViewById(R.id.btnRemoveAudio);
+        MaterialButton btnRemoveSketch = findViewById(R.id.btnRemoveSketch);
 
         setupSpinners();
 
@@ -276,9 +306,15 @@ public class IdeaFormActivity extends AppCompatActivity {
             currentVideoPath = savedInstanceState.getString(STATE_VIDEO_PATH);
             currentAudioPath = savedInstanceState.getString(STATE_AUDIO_PATH);
             initialAudioPath = savedInstanceState.getString(STATE_INITIAL_AUDIO_PATH);
-            ArrayList<String> restoredSession = savedInstanceState.getStringArrayList(STATE_SESSION_AUDIO_PATHS);
-            if (restoredSession != null) {
-                sessionAudioPaths = restoredSession;
+            ArrayList<String> restoredAudios = savedInstanceState.getStringArrayList(STATE_SESSION_AUDIO_PATHS);
+            if (restoredAudios != null) {
+                sessionAudioPaths = restoredAudios;
+            }
+            currentSketchPath = savedInstanceState.getString(STATE_SKETCH_PATH);
+            initialSketchPath = savedInstanceState.getString(STATE_INITIAL_SKETCH_PATH);
+            ArrayList<String> restoredSketches = savedInstanceState.getStringArrayList(STATE_SESSION_SKETCH_PATHS);
+            if (restoredSketches != null) {
+                sessionSketchPaths = restoredSketches;
             }
             pendingPhotoPath = savedInstanceState.getString(STATE_PENDING_PHOTO_PATH);
             pendingVideoPath = savedInstanceState.getString(STATE_PENDING_VIDEO_PATH);
@@ -323,6 +359,19 @@ public class IdeaFormActivity extends AppCompatActivity {
             currentAudioPath = null;
             updateMediaPreviews();
         });
+
+        btnOpenSketch.setOnClickListener(v -> {
+            Intent intent = new Intent(this, SketchActivity.class);
+            if (MediaFileHelper.isValidFile(currentSketchPath)) {
+                intent.putExtra(SketchActivity.EXTRA_CURRENT_SKETCH, currentSketchPath);
+            }
+            sketchLauncher.launch(intent);
+        });
+
+        btnRemoveSketch.setOnClickListener(v -> {
+            currentSketchPath = null;
+            updateMediaPreviews();
+        });
     }
 
     @Override
@@ -333,6 +382,9 @@ public class IdeaFormActivity extends AppCompatActivity {
         outState.putString(STATE_AUDIO_PATH, currentAudioPath);
         outState.putString(STATE_INITIAL_AUDIO_PATH, initialAudioPath);
         outState.putStringArrayList(STATE_SESSION_AUDIO_PATHS, sessionAudioPaths);
+        outState.putString(STATE_SKETCH_PATH, currentSketchPath);
+        outState.putString(STATE_INITIAL_SKETCH_PATH, initialSketchPath);
+        outState.putStringArrayList(STATE_SESSION_SKETCH_PATHS, sessionSketchPaths);
         outState.putString(STATE_PENDING_PHOTO_PATH, pendingPhotoPath);
         outState.putString(STATE_PENDING_VIDEO_PATH, pendingVideoPath);
         outState.putInt(STATE_PENDING_CAMERA_ACTION, pendingCameraAction);
@@ -356,9 +408,12 @@ public class IdeaFormActivity extends AppCompatActivity {
         timerHandler.removeCallbacks(timerRunnable);
         audioHelper.releaseAll();
 
-        // Se o usuário fechou o formulário sem salvar (não por rotação), limpa áudios órfãos gravados nesta sessão
+        // Se o usuário fechou o formulário sem salvar (não por rotação), limpa áudios e rascunhos órfãos
         if (isFinishing() && !savedSuccessfully) {
             for (String path : sessionAudioPaths) {
+                MediaFileHelper.deleteFileSafely(path);
+            }
+            for (String path : sessionSketchPaths) {
                 MediaFileHelper.deleteFileSafely(path);
             }
         }
@@ -528,6 +583,23 @@ public class IdeaFormActivity extends AppCompatActivity {
         } else {
             containerAudioPreview.setVisibility(View.GONE);
         }
+
+        if (MediaFileHelper.isValidFile(currentSketchPath)) {
+            Bitmap sketchBmp = MediaFileHelper.decodeSampledBitmap(currentSketchPath, 900, 900);
+            if (sketchBmp != null) {
+                imgFormSketchPreview.setImageBitmap(sketchBmp);
+                containerSketchPreview.setVisibility(View.VISIBLE);
+                btnOpenSketch.setText("🎨 Editar rascunho");
+            } else {
+                imgFormSketchPreview.setImageDrawable(null);
+                containerSketchPreview.setVisibility(View.GONE);
+                btnOpenSketch.setText("🎨 Desenhar rascunho");
+            }
+        } else {
+            imgFormSketchPreview.setImageDrawable(null);
+            containerSketchPreview.setVisibility(View.GONE);
+            btnOpenSketch.setText("🎨 Desenhar rascunho");
+        }
     }
 
     private void setupSpinners() {
@@ -564,6 +636,8 @@ public class IdeaFormActivity extends AppCompatActivity {
         currentVideoPath = idea.getVideoPath();
         currentAudioPath = idea.getAudioPath();
         initialAudioPath = idea.getAudioPath();
+        currentSketchPath = idea.getSketchPath();
+        initialSketchPath = idea.getSketchPath();
 
         for (int i = 0; i < categories.size(); i++) {
             if (categories.get(i).getId() == idea.getCategoryId()) {
@@ -589,7 +663,7 @@ public class IdeaFormActivity extends AppCompatActivity {
         }
     }
 
-    private void cleanupUnusedSessionAudios() {
+    private void cleanupUnusedSessionMedia() {
         for (String path : sessionAudioPaths) {
             if (path != null && !path.equals(currentAudioPath)) {
                 MediaFileHelper.deleteFileSafely(path);
@@ -597,6 +671,14 @@ public class IdeaFormActivity extends AppCompatActivity {
         }
         if (initialAudioPath != null && !initialAudioPath.equals(currentAudioPath)) {
             MediaFileHelper.deleteFileSafely(initialAudioPath);
+        }
+        for (String path : sessionSketchPaths) {
+            if (path != null && !path.equals(currentSketchPath)) {
+                MediaFileHelper.deleteFileSafely(path);
+            }
+        }
+        if (initialSketchPath != null && !initialSketchPath.equals(currentSketchPath)) {
+            MediaFileHelper.deleteFileSafely(initialSketchPath);
         }
     }
 
@@ -639,12 +721,13 @@ public class IdeaFormActivity extends AppCompatActivity {
         target.setPhotoPath(currentPhotoPath);
         target.setVideoPath(currentVideoPath);
         target.setAudioPath(currentAudioPath);
+        target.setSketchPath(currentSketchPath);
 
         if (editingIdea != null) {
             OperationResult<Boolean> res = ideaDao.update(target);
             if (res.isSuccess()) {
                 savedSuccessfully = true;
-                cleanupUnusedSessionAudios();
+                cleanupUnusedSessionMedia();
                 Toast.makeText(this, R.string.msg_updated_ok, Toast.LENGTH_SHORT).show();
                 finish();
             } else {
@@ -655,7 +738,7 @@ public class IdeaFormActivity extends AppCompatActivity {
             OperationResult<Long> res = ideaDao.insert(target);
             if (res.isSuccess()) {
                 savedSuccessfully = true;
-                cleanupUnusedSessionAudios();
+                cleanupUnusedSessionMedia();
                 Toast.makeText(this, R.string.msg_saved_ok, Toast.LENGTH_SHORT).show();
                 finish();
             } else {

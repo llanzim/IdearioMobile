@@ -81,6 +81,12 @@ public class IdeaDetailActivity extends AppCompatActivity {
     private String activeAudioPath = null;
     private long activeAudioDurationMs = 0L;
 
+    // Rascunho Livre
+    private MaterialCardView cardDetailSketch;
+    private MaterialCardView cardDetailSketchSurface;
+    private ImageView imgDetailSketch;
+    private TextView txtSketchMissing;
+
     private final AudioHelper audioHelper = new AudioHelper();
     private final Handler audioProgressHandler = new Handler(Looper.getMainLooper());
     private final Runnable audioProgressRunnable = new Runnable() {
@@ -146,6 +152,11 @@ public class IdeaDetailActivity extends AppCompatActivity {
         btnToggleAudio = findViewById(R.id.btnToggleAudio);
         txtAudioTime = findViewById(R.id.txtAudioTime);
         txtAudioMissing = findViewById(R.id.txtAudioMissing);
+
+        cardDetailSketch = findViewById(R.id.cardDetailSketch);
+        cardDetailSketchSurface = findViewById(R.id.cardDetailSketchSurface);
+        imgDetailSketch = findViewById(R.id.imgDetailSketch);
+        txtSketchMissing = findViewById(R.id.txtSketchMissing);
 
         MediaController controller = new MediaController(this);
         controller.setAnchorView(videoDetailPlayer);
@@ -268,6 +279,7 @@ public class IdeaDetailActivity extends AppCompatActivity {
         bindPhotoSection();
         bindVideoSection();
         bindAudioSection();
+        bindSketchSection();
     }
 
     private void bindPhotoSection() {
@@ -437,6 +449,41 @@ public class IdeaDetailActivity extends AppCompatActivity {
                 showAudioMissing("⚠️ " + message);
             }
         });
+    }
+
+    private void bindSketchSection() {
+        if (!currentIdea.hasSketch()) {
+            cardDetailSketch.setVisibility(View.GONE);
+            imgDetailSketch.setImageDrawable(null);
+            return;
+        }
+
+        cardDetailSketch.setVisibility(View.VISIBLE);
+        if (!MediaFileHelper.isValidFile(currentIdea.getSketchPath())) {
+            showSketchMissing("⚠️ O arquivo deste rascunho não foi encontrado no aparelho.");
+            return;
+        }
+
+        Bitmap bitmap = MediaFileHelper.decodeSampledBitmap(currentIdea.getSketchPath(), 1080, 1080);
+        if (bitmap == null) {
+            showSketchMissing("⚠️ Não foi possível carregar a imagem deste rascunho.");
+            return;
+        }
+
+        imgDetailSketch.setImageBitmap(bitmap);
+        cardDetailSketchSurface.setVisibility(View.VISIBLE);
+        txtSketchMissing.setVisibility(View.GONE);
+    }
+
+    private void showSketchMissing(String message) {
+        cardDetailSketchSurface.setVisibility(View.GONE);
+        imgDetailSketch.setImageDrawable(null);
+        txtSketchMissing.setText(message);
+        txtSketchMissing.setVisibility(View.VISIBLE);
+        ViewCompat.setBackgroundTintList(
+                txtSketchMissing,
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.badge_amber_bg))
+        );
     }
 
     private void openEdit() {
