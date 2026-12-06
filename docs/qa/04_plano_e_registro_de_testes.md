@@ -113,11 +113,11 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
 |---|---|---|---|---|:-:|:-:|---|
-| `CT-E5.01` | RN08 | Negar permissão `RECORD_AUDIO` ao tocar em Gravar Voz | Exibe `Toast` amigável sem crash | `ENV-01` | ⬜ | — | |
-| `CT-E5.02` | RF13 | Gravar nota de voz (5–15s), parar e salvar ideia | Arquivo `AUDIO_*.m4a` criado e vinculado; indicador `🎙️` aparece no card | `ENV-01` | ⬜ | — | |
-| `CT-E5.03` | RF13 | Reproduzir, pausar e retomar áudio nos Detalhes | Áudio toca limpo com atualização de estado/progresso | `ENV-01` | ⬜ | — | |
-| `CT-E5.04` | RNF04 | Sair da tela (`Back` ou `Home`) durante gravação ou reprodução | `MediaRecorder`/`MediaPlayer` interrompidos e liberados sem travar microfone | `ENV-01` | ⬜ | — | |
-| `CT-E5.05` | RN06 | Excluir ideia com nota de voz anexada | Registro e arquivo `.m4a` exclusivo removidos | `ENV-01` | ⬜ | — | |
+| `CT-E5.01` | RN08 | Negar permissão `RECORD_AUDIO` ao tocar em Gravar Voz | Exibe `Toast` amigável sem crash | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E5.02` | RF13 | Gravar nota de voz (5–15s), parar e salvar ideia | Arquivo `AUDIO_*.m4a` criado e vinculado; indicador `🎙️` aparece no card | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E5.03` | RF13 | Reproduzir, pausar e retomar áudio nos Detalhes | Áudio toca limpo com atualização de estado/progresso | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (SeekBar + tempo) |
+| `CT-E5.04` | RNF04 | Sair da tela (`Back` ou `Home`) durante gravação ou reprodução | `MediaRecorder`/`MediaPlayer` interrompidos e liberados sem travar microfone | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E5.05` | RN06 | Excluir ideia com nota de voz anexada | Registro e arquivo `.m4a` exclusivo removidos | `ENV-01` | ✅ | 05/12/2026 | Revalidado após BUG-03 via Device Explorer |
 
 ---
 
@@ -181,15 +181,16 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 |---|---|---|---|---|---|:-:|
 | `BUG-01` | Etapa 4 / `CT-E4.02`, `CT-E4.03` | Ao rotacionar a tela durante o preenchimento do formulário (`IdeaFormActivity`), a foto e o vídeo recém-capturados sumiam antes de salvar | Recriação da `Activity` sem persistência dos caminhos de mídia em `Bundle` | Implementado `onSaveInstanceState` e restauração de `currentPhotoPath`, `currentVideoPath` e caminhos pendentes no `onCreate` | Etapa 4 (`05/12/2026`) | ✅ |
 | `BUG-02` | Etapa 4 / `CT-E4.02` | Prévia da foto no formulário aparecia rotacionada em 90° no Galaxy S24 Ultra | `BitmapFactory.decodeFile` não aplicava a tag de orientação EXIF da câmera | Adicionada leitura de `ExifInterface.TAG_ORIENTATION` e rotação automática em `MediaFileHelper.decodeSampledBitmap` | Etapa 4 (`05/12/2026`) | ✅ |
+| `BUG-03` | Etapa 5 / `CT-E5.05` | Arquivos `AUDIO_*.m4a` gravados e descartados/cancelados no formulário antes de salvar permaneciam órfãos em `media/` | `IdeaFormActivity` só removia a referência em memória ao cancelar ou regravar áudio | Adicionado controle `sessionAudioPaths` em `IdeaFormActivity` para excluir arquivos de áudio não vinculados ao cancelar (`isFinishing()`) ou substituir ao salvar | Etapa 5 (`05/12/2026`) | ✅ |
 
 ---
 
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
 - **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
-- **Total de Casos por Etapa (CT-E1 a CT-E8):** `24 / 47` aprovados *(Etapas 1, 2, 3 e 4 concluídas ✅)*
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `29 / 47` aprovados *(Etapas 1 a 5 concluídas ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
-- **Bugs abertos:** `0` *(2 encontrados e corrigidos na Etapa 4)*
+- **Bugs abertos:** `0` *(3 encontrados e corrigidos até a Etapa 5)*
 - **Status final da Release `v1.0.0`:** ⬜ Em preparação
 
 > [!NOTE]

@@ -17,6 +17,7 @@ import br.edu.uemg.ideariomobile.model.IdeaStatus;
 import br.edu.uemg.ideariomobile.model.OperationResult;
 import br.edu.uemg.ideariomobile.model.Priority;
 import br.edu.uemg.ideariomobile.service.IdeaFilterService;
+import br.edu.uemg.ideariomobile.utils.MediaFileHelper;
 
 public class IdeaDao {
 
@@ -216,6 +217,7 @@ public class IdeaDao {
             return OperationResult.error("ID de ideia inválido.");
         }
         try {
+            IdeaModel existing = findById(id);
             SQLiteDatabase db = dbHelper.getWritableDatabase();
             String[] args = {String.valueOf(id)};
             int rows = db.delete(
@@ -224,6 +226,11 @@ public class IdeaDao {
                     args
             );
             if (rows > 0) {
+                // RN06: remove arquivos exclusivos da ideia (nota de voz e rascunho)
+                if (existing != null) {
+                    MediaFileHelper.deleteFileSafely(existing.getAudioPath());
+                    MediaFileHelper.deleteFileSafely(existing.getSketchPath());
+                }
                 return OperationResult.ok(true);
             }
             return OperationResult.error("Ideia não encontrada para exclusão.");

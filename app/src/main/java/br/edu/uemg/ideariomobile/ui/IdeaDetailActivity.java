@@ -3,14 +3,15 @@ package br.edu.uemg.ideariomobile.ui;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Matrix;
-import android.media.ExifInterface;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.MediaController;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
@@ -27,14 +28,15 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 import java.io.File;
-import java.io.IOException;
 
 import br.edu.uemg.ideariomobile.R;
 import br.edu.uemg.ideariomobile.dao.IdeaDao;
 import br.edu.uemg.ideariomobile.model.IdeaModel;
 import br.edu.uemg.ideariomobile.model.OperationResult;
+import br.edu.uemg.ideariomobile.utils.AudioHelper;
 import br.edu.uemg.ideariomobile.utils.BadgeStyleHelper;
 import br.edu.uemg.ideariomobile.utils.DateFormatHelper;
+import br.edu.uemg.ideariomobile.utils.MediaFileHelper;
 import br.edu.uemg.ideariomobile.utils.ThemeHelper;
 
 public class IdeaDetailActivity extends AppCompatActivity {
@@ -55,12 +57,12 @@ public class IdeaDetailActivity extends AppCompatActivity {
     private MaterialButton btnEdit;
     private MaterialButton btnArchive;
 
-    // Seção de Foto
+    // Foto
     private MaterialCardView cardDetailPhoto;
     private ImageView imgDetailPhoto;
     private TextView txtPhotoMissing;
 
-    // Seção de Vídeo
+    // Vídeo
     private MaterialCardView cardDetailVideo;
     private FrameLayout containerDetailVideo;
     private VideoView videoDetailPlayer;
@@ -68,6 +70,34 @@ public class IdeaDetailActivity extends AppCompatActivity {
     private TextView txtVideoMissing;
     private boolean videoPrepared = false;
     private String activeVideoPath = null;
+
+    // Nota de Voz
+    private MaterialCardView cardDetailAudio;
+    private LinearLayout containerDetailAudio;
+    private SeekBar seekDetailAudio;
+    private MaterialButton btnToggleAudio;
+    private TextView txtAudioTime;
+    private TextView txtAudioMissing;
+    private String activeAudioPath = null;
+    private long activeAudioDurationMs = 0L;
+
+    private final AudioHelper audioHelper = new AudioHelper();
+    private final Handler audioProgressHandler = new Handler(Looper.getMainLooper());
+    private final Runnable audioProgressRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (audioHelper.isPlaying()) {
+                int pos = audioHelper.getCurrentPosition();
+                int dur = audioHelper.getDuration();
+                if (dur > 0) {
+                    seekDetailAudio.setMax(dur);
+                    seekDetailAudio.setProgress(pos);
+                    txtAudioTime.setText(AudioHelper.formatDuration(pos) + " / " + AudioHelper.formatDuration(dur));
+                }
+                audioProgressHandler.postDelayed(this, 250);
+            }
+        }
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -110,13 +140,19 @@ public class IdeaDetailActivity extends AppCompatActivity {
         btnToggleVideo = findViewById(R.id.btnToggleVideo);
         txtVideoMissing = findViewById(R.id.txtVideoMissing);
 
+        cardDetailAudio = findViewById(R.id.cardDetailAudio);
+        containerDetailAudio = findViewById(R.id.containerDetailAudio);
+        seekDetailAudio = findViewById(R.id.seekDetailAudio);
+        btnToggleAudio = findViewById(R.id.btnToggleAudio);
+        txtAudioTime = findViewById(R.id.txtAudioTime);
+        txtAudioMissing = findViewById(R.id.txtAudioMissing);
+
         MediaController controller = new MediaController(this);
         controller.setAnchorView(videoDetailPlayer);
         videoDetailPlayer.setMediaController(controller);
 
         videoDetailPlayer.setOnPreparedListener(mp -> {
             videoPrepared = true;
-            // Exibe o primeiro quadro como prévia antes de reproduzir
             videoDetailPlayer.seekTo(1);
         });
 
@@ -126,8 +162,26 @@ public class IdeaDetailActivity extends AppCompatActivity {
 
         videoDetailPlayer.setOnErrorListener((mp, what, extra) -> {
             videoPrepared = false;
-            showVideoMissing("Não foi possível reproduzir este vídeo.");
+            showVideoMissing("⚠️ Não foi possível reproduzir este vídeo.");
             return true;
+        });
+
+        seekDetailAudio.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && activeAudioPath != null) {
+                    audioHelper.seekTo(progress);
+                    int dur = audioHelper.getDuration();
+                    long total = dur > 0 ? dur : activeAudioDurationMs;
+                    txtAudioTime.setText(AudioHelper.formatDuration(progress) + " / " + AudioHelper.formatDuration(total));
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) { }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) { }
         });
 
         MaterialButton btnBack = findViewById(R.id.btnBackDetail);
@@ -138,6 +192,7 @@ public class IdeaDetailActivity extends AppCompatActivity {
         btnArchive.setOnClickListener(v -> confirmArchive());
         btnDelete.setOnClickListener(v -> confirmDelete());
         btnToggleVideo.setOnClickListener(v -> toggleVideoPlayback());
+        btnToggleAudio.setOnClickListener(v -> toggleAudioPlayback());
     }
 
     @Override
@@ -153,6 +208,11 @@ public class IdeaDetailActivity extends AppCompatActivity {
             videoDetailPlayer.pause();
             btnToggleVideo.setText("▶ Reproduzir vídeo");
         }
+        if (audioHelper.isPlaying()) {
+            audioHelper.pausePlayback();
+            audioProgressHandler.removeCallbacks(audioProgressRunnable);
+            btnToggleAudio.setText("▶ Ouvir");
+        }
     }
 
     @Override
@@ -162,6 +222,16 @@ public class IdeaDetailActivity extends AppCompatActivity {
             videoDetailPlayer.stopPlayback();
             videoPrepared = false;
         }
+        audioProgressHandler.removeCallbacks(audioProgressRunnable);
+        audioHelper.stopPlayback();
+        btnToggleAudio.setText("▶ Ouvir");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        audioProgressHandler.removeCallbacks(audioProgressRunnable);
+        audioHelper.releaseAll();
     }
 
     private void loadIdea() {
@@ -197,6 +267,7 @@ public class IdeaDetailActivity extends AppCompatActivity {
 
         bindPhotoSection();
         bindVideoSection();
+        bindAudioSection();
     }
 
     private void bindPhotoSection() {
@@ -207,13 +278,12 @@ public class IdeaDetailActivity extends AppCompatActivity {
         }
 
         cardDetailPhoto.setVisibility(View.VISIBLE);
-        File photoFile = new File(currentIdea.getPhotoPath());
-        if (!photoFile.exists() || photoFile.length() == 0) {
+        if (!MediaFileHelper.isValidFile(currentIdea.getPhotoPath())) {
             showPhotoMissing("⚠️ O arquivo desta foto não foi encontrado no aparelho.");
             return;
         }
 
-        Bitmap bitmap = decodePhotoWithOrientation(photoFile.getAbsolutePath(), 1080, 1080);
+        Bitmap bitmap = MediaFileHelper.decodeSampledBitmap(currentIdea.getPhotoPath(), 1080, 1080);
         if (bitmap == null) {
             showPhotoMissing("⚠️ Não foi possível carregar a imagem desta foto.");
             return;
@@ -275,6 +345,11 @@ public class IdeaDetailActivity extends AppCompatActivity {
         if (activeVideoPath == null) {
             return;
         }
+        if (audioHelper.isPlaying()) {
+            audioHelper.pausePlayback();
+            audioProgressHandler.removeCallbacks(audioProgressRunnable);
+            btnToggleAudio.setText("▶ Ouvir");
+        }
         if (videoDetailPlayer.isPlaying()) {
             videoDetailPlayer.pause();
             btnToggleVideo.setText("▶ Reproduzir vídeo");
@@ -287,57 +362,81 @@ public class IdeaDetailActivity extends AppCompatActivity {
         }
     }
 
-    private Bitmap decodePhotoWithOrientation(String path, int reqWidth, int reqHeight) {
-        try {
-            BitmapFactory.Options options = new BitmapFactory.Options();
-            options.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(path, options);
-            if (options.outWidth <= 0 || options.outHeight <= 0) {
-                return null;
-            }
+    private void bindAudioSection() {
+        audioProgressHandler.removeCallbacks(audioProgressRunnable);
+        audioHelper.stopPlayback();
+        activeAudioPath = null;
+        activeAudioDurationMs = 0L;
+        btnToggleAudio.setText("▶ Ouvir");
+        seekDetailAudio.setProgress(0);
 
-            int inSampleSize = 1;
-            while ((options.outHeight / inSampleSize) > reqHeight
-                    || (options.outWidth / inSampleSize) > reqWidth) {
-                inSampleSize *= 2;
-            }
-
-            options.inJustDecodeBounds = false;
-            options.inSampleSize = inSampleSize;
-            Bitmap bitmap = BitmapFactory.decodeFile(path, options);
-            if (bitmap == null) {
-                return null;
-            }
-
-            ExifInterface exif = new ExifInterface(path);
-            int orientation = exif.getAttributeInt(
-                    ExifInterface.TAG_ORIENTATION,
-                    ExifInterface.ORIENTATION_NORMAL
-            );
-            int degrees = 0;
-            if (orientation == ExifInterface.ORIENTATION_ROTATE_90) {
-                degrees = 90;
-            } else if (orientation == ExifInterface.ORIENTATION_ROTATE_180) {
-                degrees = 180;
-            } else if (orientation == ExifInterface.ORIENTATION_ROTATE_270) {
-                degrees = 270;
-            }
-
-            if (degrees != 0) {
-                Matrix matrix = new Matrix();
-                matrix.postRotate(degrees);
-                Bitmap rotated = Bitmap.createBitmap(
-                        bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true
-                );
-                if (rotated != bitmap) {
-                    bitmap.recycle();
-                }
-                return rotated;
-            }
-            return bitmap;
-        } catch (IOException | OutOfMemoryError e) {
-            return null;
+        if (!currentIdea.hasAudio()) {
+            cardDetailAudio.setVisibility(View.GONE);
+            return;
         }
+
+        cardDetailAudio.setVisibility(View.VISIBLE);
+        if (!MediaFileHelper.isValidFile(currentIdea.getAudioPath())) {
+            showAudioMissing("⚠️ O arquivo desta nota de voz não foi encontrado no aparelho.");
+            return;
+        }
+
+        activeAudioPath = currentIdea.getAudioPath();
+        activeAudioDurationMs = AudioHelper.getAudioDurationMillis(activeAudioPath);
+        seekDetailAudio.setMax((int) Math.max(1000L, activeAudioDurationMs));
+        seekDetailAudio.setProgress(0);
+        txtAudioTime.setText("00:00 / " + AudioHelper.formatDuration(activeAudioDurationMs));
+
+        containerDetailAudio.setVisibility(View.VISIBLE);
+        txtAudioMissing.setVisibility(View.GONE);
+    }
+
+    private void showAudioMissing(String message) {
+        containerDetailAudio.setVisibility(View.GONE);
+        txtAudioMissing.setText(message);
+        txtAudioMissing.setVisibility(View.VISIBLE);
+        ViewCompat.setBackgroundTintList(
+                txtAudioMissing,
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.badge_amber_bg))
+        );
+    }
+
+    private void toggleAudioPlayback() {
+        if (activeAudioPath == null) {
+            return;
+        }
+        if (videoDetailPlayer != null && videoDetailPlayer.isPlaying()) {
+            videoDetailPlayer.pause();
+            btnToggleVideo.setText("▶ Reproduzir vídeo");
+        }
+        audioHelper.togglePlayback(activeAudioPath, new AudioHelper.PlaybackListener() {
+            @Override
+            public void onStarted() {
+                btnToggleAudio.setText("⏸ Pausar");
+                audioProgressHandler.post(audioProgressRunnable);
+            }
+
+            @Override
+            public void onPaused() {
+                btnToggleAudio.setText("▶ Ouvir");
+                audioProgressHandler.removeCallbacks(audioProgressRunnable);
+            }
+
+            @Override
+            public void onCompleted() {
+                btnToggleAudio.setText("▶ Ouvir");
+                audioProgressHandler.removeCallbacks(audioProgressRunnable);
+                seekDetailAudio.setProgress(0);
+                txtAudioTime.setText("00:00 / " + AudioHelper.formatDuration(activeAudioDurationMs));
+            }
+
+            @Override
+            public void onError(String message) {
+                btnToggleAudio.setText("▶ Ouvir");
+                audioProgressHandler.removeCallbacks(audioProgressRunnable);
+                showAudioMissing("⚠️ " + message);
+            }
+        });
     }
 
     private void openEdit() {
@@ -379,6 +478,7 @@ public class IdeaDetailActivity extends AppCompatActivity {
                 .setMessage(R.string.dialog_delete_msg)
                 .setNegativeButton(R.string.btn_cancel, null)
                 .setPositiveButton(R.string.action_confirm, (dialog, which) -> {
+                    audioHelper.stopPlayback();
                     OperationResult<Boolean> res = ideaDao.delete(currentIdea.getId());
                     if (res.isSuccess()) {
                         Toast.makeText(this, R.string.msg_deleted_ok, Toast.LENGTH_SHORT).show();

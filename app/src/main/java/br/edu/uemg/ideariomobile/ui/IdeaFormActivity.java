@@ -6,6 +6,9 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -42,6 +45,7 @@ import br.edu.uemg.ideariomobile.model.IdeaStatus;
 import br.edu.uemg.ideariomobile.model.OperationResult;
 import br.edu.uemg.ideariomobile.model.Priority;
 import br.edu.uemg.ideariomobile.service.IdeaFilterService;
+import br.edu.uemg.ideariomobile.utils.AudioHelper;
 import br.edu.uemg.ideariomobile.utils.MediaFileHelper;
 import br.edu.uemg.ideariomobile.utils.ThemeHelper;
 
@@ -52,6 +56,9 @@ public class IdeaFormActivity extends AppCompatActivity {
 
     private static final String STATE_PHOTO_PATH = "state_photo_path";
     private static final String STATE_VIDEO_PATH = "state_video_path";
+    private static final String STATE_AUDIO_PATH = "state_audio_path";
+    private static final String STATE_INITIAL_AUDIO_PATH = "state_initial_audio_path";
+    private static final String STATE_SESSION_AUDIO_PATHS = "state_session_audio_paths";
     private static final String STATE_PENDING_PHOTO_PATH = "state_pending_photo_path";
     private static final String STATE_PENDING_VIDEO_PATH = "state_pending_video_path";
     private static final String STATE_PENDING_CAMERA_ACTION = "state_pending_camera_action";
@@ -73,6 +80,12 @@ public class IdeaFormActivity extends AppCompatActivity {
     private ImageView imgFormVideoThumb;
     private TextView txtFormVideoInfo;
 
+    private MaterialButton btnRecordAudio;
+    private TextView txtRecordingTimer;
+    private LinearLayout containerAudioPreview;
+    private MaterialButton btnPlayAudioForm;
+    private TextView txtFormAudioInfo;
+
     private IdeaDao ideaDao;
     private CategoryDao categoryDao;
     private List<CategoryModel> categories = new ArrayList<>();
@@ -80,9 +93,29 @@ public class IdeaFormActivity extends AppCompatActivity {
 
     private String currentPhotoPath = null;
     private String currentVideoPath = null;
+    private String currentAudioPath = null;
+    private String initialAudioPath = null;
+    private ArrayList<String> sessionAudioPaths = new ArrayList<>();
+    private boolean savedSuccessfully = false;
+
     private String pendingPhotoPath = null;
     private String pendingVideoPath = null;
     private int pendingCameraAction = ACTION_NONE;
+
+    private final AudioHelper audioHelper = new AudioHelper();
+    private final Handler timerHandler = new Handler(Looper.getMainLooper());
+    private long recordingStartMs = 0L;
+
+    private final Runnable timerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (audioHelper.isRecording()) {
+                long elapsed = SystemClock.elapsedRealtime() - recordingStartMs;
+                txtRecordingTimer.setText("🔴 Gravando… " + AudioHelper.formatDuration(elapsed));
+                timerHandler.postDelayed(this, 500);
+            }
+        }
+    };
 
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
@@ -100,6 +133,19 @@ public class IdeaFormActivity extends AppCompatActivity {
                     ).show();
                 }
                 pendingCameraAction = ACTION_NONE;
+            });
+
+    private final ActivityResultLauncher<String> audioPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    startAudioRecording();
+                } else {
+                    Toast.makeText(
+                            this,
+                            "Permissão de microfone negada. Você ainda pode preencher e salvar sua ideia normalmente.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
             });
 
     private final ActivityResultLauncher<Intent> takePhotoLauncher =
@@ -180,12 +226,19 @@ public class IdeaFormActivity extends AppCompatActivity {
         imgFormVideoThumb = findViewById(R.id.imgFormVideoThumb);
         txtFormVideoInfo = findViewById(R.id.txtFormVideoInfo);
 
+        btnRecordAudio = findViewById(R.id.btnRecordAudio);
+        txtRecordingTimer = findViewById(R.id.txtRecordingTimer);
+        containerAudioPreview = findViewById(R.id.containerAudioPreview);
+        btnPlayAudioForm = findViewById(R.id.btnPlayAudioForm);
+        txtFormAudioInfo = findViewById(R.id.txtFormAudioInfo);
+
         MaterialButton btnTakePhoto = findViewById(R.id.btnTakePhoto);
         MaterialButton btnPickPhoto = findViewById(R.id.btnPickPhoto);
         MaterialButton btnRemovePhoto = findViewById(R.id.btnRemovePhoto);
         MaterialButton btnRecordVideo = findViewById(R.id.btnRecordVideo);
         MaterialButton btnPickVideo = findViewById(R.id.btnPickVideo);
         MaterialButton btnRemoveVideo = findViewById(R.id.btnRemoveVideo);
+        MaterialButton btnRemoveAudio = findViewById(R.id.btnRemoveAudio);
 
         setupSpinners();
 
@@ -217,10 +270,16 @@ public class IdeaFormActivity extends AppCompatActivity {
             }
         }
 
-        // Restaura foto/vídeo selecionados caso o usuário tenha girado a tela
+        // Restaura anexos caso o usuário tenha girado a tela
         if (savedInstanceState != null) {
             currentPhotoPath = savedInstanceState.getString(STATE_PHOTO_PATH);
             currentVideoPath = savedInstanceState.getString(STATE_VIDEO_PATH);
+            currentAudioPath = savedInstanceState.getString(STATE_AUDIO_PATH);
+            initialAudioPath = savedInstanceState.getString(STATE_INITIAL_AUDIO_PATH);
+            ArrayList<String> restoredSession = savedInstanceState.getStringArrayList(STATE_SESSION_AUDIO_PATHS);
+            if (restoredSession != null) {
+                sessionAudioPaths = restoredSession;
+            }
             pendingPhotoPath = savedInstanceState.getString(STATE_PENDING_PHOTO_PATH);
             pendingVideoPath = savedInstanceState.getString(STATE_PENDING_VIDEO_PATH);
             pendingCameraAction = savedInstanceState.getInt(STATE_PENDING_CAMERA_ACTION, ACTION_NONE);
@@ -255,6 +314,15 @@ public class IdeaFormActivity extends AppCompatActivity {
             currentVideoPath = null;
             updateMediaPreviews();
         });
+
+        btnRecordAudio.setOnClickListener(v -> onRecordAudioClicked());
+        btnPlayAudioForm.setOnClickListener(v -> toggleFormAudioPlayback());
+        btnRemoveAudio.setOnClickListener(v -> {
+            audioHelper.stopPlayback();
+            btnPlayAudioForm.setText("▶ Ouvir");
+            currentAudioPath = null;
+            updateMediaPreviews();
+        });
     }
 
     @Override
@@ -262,9 +330,115 @@ public class IdeaFormActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_PHOTO_PATH, currentPhotoPath);
         outState.putString(STATE_VIDEO_PATH, currentVideoPath);
+        outState.putString(STATE_AUDIO_PATH, currentAudioPath);
+        outState.putString(STATE_INITIAL_AUDIO_PATH, initialAudioPath);
+        outState.putStringArrayList(STATE_SESSION_AUDIO_PATHS, sessionAudioPaths);
         outState.putString(STATE_PENDING_PHOTO_PATH, pendingPhotoPath);
         outState.putString(STATE_PENDING_VIDEO_PATH, pendingVideoPath);
         outState.putInt(STATE_PENDING_CAMERA_ACTION, pendingCameraAction);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        timerHandler.removeCallbacks(timerRunnable);
+        if (audioHelper.isRecording()) {
+            audioHelper.cancelRecording();
+            resetRecordingUi();
+        }
+        audioHelper.stopPlayback();
+        btnPlayAudioForm.setText("▶ Ouvir");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        timerHandler.removeCallbacks(timerRunnable);
+        audioHelper.releaseAll();
+
+        // Se o usuário fechou o formulário sem salvar (não por rotação), limpa áudios órfãos gravados nesta sessão
+        if (isFinishing() && !savedSuccessfully) {
+            for (String path : sessionAudioPaths) {
+                MediaFileHelper.deleteFileSafely(path);
+            }
+        }
+    }
+
+    private void onRecordAudioClicked() {
+        if (audioHelper.isRecording()) {
+            stopAudioRecording();
+            return;
+        }
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+                == PackageManager.PERMISSION_GRANTED) {
+            startAudioRecording();
+        } else {
+            audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO);
+        }
+    }
+
+    private void startAudioRecording() {
+        btnPlayAudioForm.setText("▶ Ouvir");
+        if (audioHelper.startRecording(this)) {
+            recordingStartMs = SystemClock.elapsedRealtime();
+            btnRecordAudio.setText("⏹ Parar gravação");
+            txtRecordingTimer.setText("🔴 Gravando… 00:00");
+            txtRecordingTimer.setVisibility(View.VISIBLE);
+            timerHandler.post(timerRunnable);
+        } else {
+            Toast.makeText(this, "Não foi possível iniciar a gravação de voz.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void stopAudioRecording() {
+        timerHandler.removeCallbacks(timerRunnable);
+        String savedPath = audioHelper.stopRecording();
+        resetRecordingUi();
+        if (savedPath != null) {
+            sessionAudioPaths.add(savedPath);
+            currentAudioPath = savedPath;
+            updateMediaPreviews();
+            Toast.makeText(this, "Nota de voz gravada!", Toast.LENGTH_SHORT).show();
+        } else {
+            Toast.makeText(this, "Gravação muito curta ou cancelada.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void resetRecordingUi() {
+        btnRecordAudio.setText("🎙️ Gravar nota de voz");
+        txtRecordingTimer.setVisibility(View.GONE);
+    }
+
+    private void toggleFormAudioPlayback() {
+        if (!MediaFileHelper.isValidFile(currentAudioPath)) {
+            Toast.makeText(this, "Arquivo de áudio não encontrado.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (audioHelper.isRecording()) {
+            stopAudioRecording();
+        }
+        audioHelper.togglePlayback(currentAudioPath, new AudioHelper.PlaybackListener() {
+            @Override
+            public void onStarted() {
+                btnPlayAudioForm.setText("⏸ Pausar");
+            }
+
+            @Override
+            public void onPaused() {
+                btnPlayAudioForm.setText("▶ Ouvir");
+            }
+
+            @Override
+            public void onCompleted() {
+                btnPlayAudioForm.setText("▶ Ouvir");
+            }
+
+            @Override
+            public void onError(String message) {
+                btnPlayAudioForm.setText("▶ Ouvir");
+                Toast.makeText(IdeaFormActivity.this, message, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void requestCameraAndRun(int action) {
@@ -344,6 +518,16 @@ public class IdeaFormActivity extends AppCompatActivity {
             imgFormVideoThumb.setImageDrawable(null);
             containerVideoPreview.setVisibility(View.GONE);
         }
+
+        if (MediaFileHelper.isValidFile(currentAudioPath)) {
+            File audioFile = new File(currentAudioPath);
+            long durationMs = AudioHelper.getAudioDurationMillis(currentAudioPath);
+            txtFormAudioInfo.setText("Nota de voz (" + AudioHelper.formatDuration(durationMs) + ")\n"
+                    + MediaFileHelper.formatFileSize(audioFile.length()));
+            containerAudioPreview.setVisibility(View.VISIBLE);
+        } else {
+            containerAudioPreview.setVisibility(View.GONE);
+        }
     }
 
     private void setupSpinners() {
@@ -378,6 +562,8 @@ public class IdeaFormActivity extends AppCompatActivity {
         edtDescription.setText(idea.getDescription());
         currentPhotoPath = idea.getPhotoPath();
         currentVideoPath = idea.getVideoPath();
+        currentAudioPath = idea.getAudioPath();
+        initialAudioPath = idea.getAudioPath();
 
         for (int i = 0; i < categories.size(); i++) {
             if (categories.get(i).getId() == idea.getCategoryId()) {
@@ -403,7 +589,23 @@ public class IdeaFormActivity extends AppCompatActivity {
         }
     }
 
+    private void cleanupUnusedSessionAudios() {
+        for (String path : sessionAudioPaths) {
+            if (path != null && !path.equals(currentAudioPath)) {
+                MediaFileHelper.deleteFileSafely(path);
+            }
+        }
+        if (initialAudioPath != null && !initialAudioPath.equals(currentAudioPath)) {
+            MediaFileHelper.deleteFileSafely(initialAudioPath);
+        }
+    }
+
     private void saveIdea() {
+        if (audioHelper.isRecording()) {
+            stopAudioRecording();
+        }
+        audioHelper.stopPlayback();
+
         String title = edtTitle.getText().toString().trim();
         String description = edtDescription.getText().toString().trim();
 
@@ -436,10 +638,13 @@ public class IdeaFormActivity extends AppCompatActivity {
         target.setStatus(IdeaStatus.getAllValues()[spnStatus.getSelectedItemPosition()]);
         target.setPhotoPath(currentPhotoPath);
         target.setVideoPath(currentVideoPath);
+        target.setAudioPath(currentAudioPath);
 
         if (editingIdea != null) {
             OperationResult<Boolean> res = ideaDao.update(target);
             if (res.isSuccess()) {
+                savedSuccessfully = true;
+                cleanupUnusedSessionAudios();
                 Toast.makeText(this, R.string.msg_updated_ok, Toast.LENGTH_SHORT).show();
                 finish();
             } else {
@@ -449,6 +654,8 @@ public class IdeaFormActivity extends AppCompatActivity {
         } else {
             OperationResult<Long> res = ideaDao.insert(target);
             if (res.isSuccess()) {
+                savedSuccessfully = true;
+                cleanupUnusedSessionAudios();
                 Toast.makeText(this, R.string.msg_saved_ok, Toast.LENGTH_SHORT).show();
                 finish();
             } else {
