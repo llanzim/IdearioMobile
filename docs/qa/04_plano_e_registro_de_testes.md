@@ -152,12 +152,12 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
 |---|---|---|---|---|:-:|:-:|---|
-| `CT-E8.01` | RF18 | No Dashboard, girar/agitar o S24 Ultra | Abre `IdeaFormActivity` em modo *Ideia Instantânea* com banner e foco no título | `ENV-01` | ⬜ | — | |
-| `CT-E8.02` | RN07 | Agitar continuamente durante 5 segundos | Cooldown de 3s evita abertura de múltiplas telas empilhadas; não dispara já estando no formulário | `ENV-01` | ⬜ | — | |
-| `CT-E8.03` | RNF05 | Validar lógica de fallback para acelerômetro (`TYPE_ACCELEROMETER`) | Quando giroscópio indisponível, `GyroscopeHelper` seleciona acelerômetro automaticamente | `ENV-02` | ⬜ | — | |
-| `CT-E8.04` | RF19, RN08 | Negar `POST_NOTIFICATIONS` ao tocar em **Lembrar** | Exibe aviso amigável sem crash | `ENV-01` | ⬜ | — | |
-| `CT-E8.05` | RF19 | Conceder `POST_NOTIFICATIONS` e tocar em **Lembrar** nos Detalhes | Notificação aparece no canal `canal_lembretes` com título e descrição (`BigTextStyle`) | `ENV-01` | ⬜ | — | |
-| `CT-E8.06` | RF19 | Fechar o app e tocar na notificação na barra do Android | App reabre diretamente na `IdeaDetailActivity` da ideia correta e o botão Voltar retorna ao app | `ENV-01` | ⬜ | — | |
+| `CT-E8.01` | RF18 | No Dashboard, girar/agitar o S24 Ultra | Abre `IdeaFormActivity` em modo *Ideia Instantânea* com banner e foco no título | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (com vibração suave de 55ms) |
+| `CT-E8.02` | RN07 | Agitar continuamente durante 5 segundos | Cooldown de 3s evita abertura de múltiplas telas empilhadas; não dispara já estando no formulário | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (apenas 1 tela aberta) |
+| `CT-E8.03` | RNF05 | Validar lógica de fallback para acelerômetro (`TYPE_ACCELEROMETER`) | Quando giroscópio indisponível, `GyroscopeHelper` seleciona acelerômetro automaticamente | `ENV-02` | ✅ | 05/12/2026 | 5/5 testes verdes em `GyroscopeHelperTest` |
+| `CT-E8.04` | RF19, RN08 | Negar `POST_NOTIFICATIONS` ao tocar em **Lembrar** | Exibe aviso amigável sem crash | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra |
+| `CT-E8.05` | RF19 | Conceder `POST_NOTIFICATIONS` e agendar/enviar **Lembrete** nos Detalhes | Notificação aparece no canal `canal_lembretes` com ícone monocromático da logo, título e descrição (`BigTextStyle`) | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra + agendamento com `AlarmManager` e `ReminderReceiver` |
+| `CT-E8.06` | RF19 | Fechar o app e tocar na notificação na barra do Android | App reabre diretamente na `IdeaDetailActivity` da ideia correta e o botão Voltar retorna ao app | `ENV-01` | ✅ | 05/12/2026 | Aprovado no S24 Ultra (`TaskStackBuilder`) |
 
 ---
 
@@ -187,10 +187,10 @@ Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteir
 
 ## 6. Resumo Consolidado da Entrega (Preencher no Encerramento)
 
-- **Total de Testes Unitários (JUnit):** `10 / 10` aprovados ✅
-- **Total de Casos por Etapa (CT-E1 a CT-E8):** `39 / 47` aprovados *(Etapas 1 a 7 concluídas ✅)*
+- **Total de Testes Unitários (JUnit):** `15 / 15` aprovados ✅ *(10 `IdeaFilterServiceTest` + 5 `GyroscopeHelperTest`)*
+- **Total de Casos por Etapa (CT-E1 a CT-E8):** `45 / 45` aprovados *(Todas as 8 etapas concluídas ✅)*
 - **Total de Testes Integrados (E2E):** `0 / 3` aprovados
-- **Bugs abertos:** `0` *(3 encontrados e corrigidos até a Etapa 7)*
+- **Bugs abertos:** `0` *(3 encontrados e corrigidos durante os testes por etapa)*
 - **Status final da Release `v1.0.0`:** ⬜ Em preparação
 
 > [!NOTE]

@@ -1,7 +1,11 @@
 package br.edu.uemg.ideariomobile;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,11 +32,14 @@ import br.edu.uemg.ideariomobile.ui.IdeaFormActivity;
 import br.edu.uemg.ideariomobile.ui.IdeaListActivity;
 import br.edu.uemg.ideariomobile.ui.IdeaMapActivity;
 import br.edu.uemg.ideariomobile.utils.BadgeStyleHelper;
+import br.edu.uemg.ideariomobile.utils.GyroscopeHelper;
+import br.edu.uemg.ideariomobile.utils.NotificationHelper;
 import br.edu.uemg.ideariomobile.utils.ThemeHelper;
 
 public class MainActivity extends AppCompatActivity {
 
     private IdeaDao ideaDao;
+    private GyroscopeHelper gyroscopeHelper;
     private TextView txtKpiTotal;
     private TextView txtKpiDeveloping;
     private TextView txtKpiCompleted;
@@ -53,7 +60,9 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        NotificationHelper.createChannel(this);
         ideaDao = new IdeaDao(this);
+        gyroscopeHelper = new GyroscopeHelper(this, () -> openInstantIdea(true));
 
         txtKpiTotal = findViewById(R.id.txtKpiTotal);
         txtKpiDeveloping = findViewById(R.id.txtKpiDeveloping);
@@ -69,6 +78,8 @@ public class MainActivity extends AppCompatActivity {
         MaterialButton btnNavIdeas = findViewById(R.id.btnNavIdeas);
         MaterialButton btnNavMap = findViewById(R.id.btnNavMap);
 
+        bannerInstantIdea.setText("🧭 Ideia Instantânea: gire o celular ou toque aqui para anotar na hora");
+
         boolean darkMode = ThemeHelper.isDarkMode(this);
         btnToggleTheme.setText(darkMode ? "☀️ Claro" : "🌙 Escuro");
 
@@ -77,11 +88,7 @@ public class MainActivity extends AppCompatActivity {
         btnNewIdeaTop.setOnClickListener(v ->
                 startActivity(new Intent(this, IdeaFormActivity.class)));
 
-        bannerInstantIdea.setOnClickListener(v -> {
-            Intent intent = new Intent(this, IdeaFormActivity.class);
-            intent.putExtra(IdeaFormActivity.EXTRA_INSTANT_MODE, true);
-            startActivity(intent);
-        });
+        bannerInstantIdea.setOnClickListener(v -> openInstantIdea(false));
 
         findViewById(R.id.cardKpiTotal).setOnClickListener(v -> openList(null, null));
         findViewById(R.id.cardKpiDeveloping).setOnClickListener(v -> openList(IdeaStatus.DEVELOPING, null));
@@ -98,6 +105,44 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         refreshDashboard();
+        gyroscopeHelper.start();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        gyroscopeHelper.stop();
+    }
+
+    private void openInstantIdea(boolean fromSensor) {
+        gyroscopeHelper.stop();
+        if (fromSensor) {
+            vibrateLightly();
+        }
+        Intent intent = new Intent(this, IdeaFormActivity.class);
+        intent.putExtra(IdeaFormActivity.EXTRA_INSTANT_MODE, true);
+        startActivity(intent);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void vibrateLightly() {
+        try {
+            Vibrator vibrator;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                VibratorManager vm = (VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE);
+                vibrator = vm != null ? vm.getDefaultVibrator() : null;
+            } else {
+                vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            }
+            if (vibrator != null && vibrator.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(55, VibrationEffect.DEFAULT_AMPLITUDE));
+                } else {
+                    vibrator.vibrate(55);
+                }
+            }
+        } catch (RuntimeException ignored) {
+        }
     }
 
     private void openList(String initialStatus, String initialPriority) {

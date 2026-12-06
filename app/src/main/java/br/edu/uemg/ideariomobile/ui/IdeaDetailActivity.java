@@ -1,8 +1,13 @@
 package br.edu.uemg.ideariomobile.ui;
 
+import android.Manifest;
+import android.app.DatePickerDialog;
+import android.app.TimePickerDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -17,6 +22,8 @@ import android.widget.Toast;
 import android.widget.VideoView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -28,6 +35,9 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 
 import br.edu.uemg.ideariomobile.R;
 import br.edu.uemg.ideariomobile.dao.IdeaDao;
@@ -38,6 +48,7 @@ import br.edu.uemg.ideariomobile.utils.BadgeStyleHelper;
 import br.edu.uemg.ideariomobile.utils.DateFormatHelper;
 import br.edu.uemg.ideariomobile.utils.GeocodingHelper;
 import br.edu.uemg.ideariomobile.utils.MediaFileHelper;
+import br.edu.uemg.ideariomobile.utils.NotificationHelper;
 import br.edu.uemg.ideariomobile.utils.ThemeHelper;
 
 public class IdeaDetailActivity extends AppCompatActivity {
@@ -111,6 +122,19 @@ public class IdeaDetailActivity extends AppCompatActivity {
         }
     };
 
+    private final ActivityResultLauncher<String> notificationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    openDateTimePickerForReminder();
+                } else {
+                    Toast.makeText(
+                            this,
+                            "Permissão de notificações negada. Ative nas configurações para receber lembretes.",
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         ThemeHelper.applySavedTheme(this);
@@ -167,7 +191,11 @@ public class IdeaDetailActivity extends AppCompatActivity {
         cardDetailLocation = findViewById(R.id.cardDetailLocation);
         txtDetailLocationName = findViewById(R.id.txtDetailLocationName);
         txtDetailLocationCoords = findViewById(R.id.txtDetailLocationCoords);
+
         MaterialButton btnViewOnMap = findViewById(R.id.btnViewOnMap);
+        MaterialButton btnRemind = findViewById(R.id.btnRemindDetail);
+        MaterialButton btnBack = findViewById(R.id.btnBackDetail);
+        MaterialButton btnDelete = findViewById(R.id.btnDeleteDetail);
 
         MediaController controller = new MediaController(this);
         controller.setAnchorView(videoDetailPlayer);
@@ -206,9 +234,6 @@ public class IdeaDetailActivity extends AppCompatActivity {
             public void onStopTrackingTouch(SeekBar seekBar) { }
         });
 
-        MaterialButton btnBack = findViewById(R.id.btnBackDetail);
-        MaterialButton btnDelete = findViewById(R.id.btnDeleteDetail);
-
         btnBack.setOnClickListener(v -> finish());
         btnEdit.setOnClickListener(v -> openEdit());
         btnArchive.setOnClickListener(v -> confirmArchive());
@@ -216,6 +241,7 @@ public class IdeaDetailActivity extends AppCompatActivity {
         btnToggleVideo.setOnClickListener(v -> toggleVideoPlayback());
         btnToggleAudio.setOnClickListener(v -> toggleAudioPlayback());
         btnViewOnMap.setOnClickListener(v -> openOnMap());
+        btnRemind.setOnClickListener(v -> onRemindClicked());
     }
 
     @Override
@@ -255,6 +281,82 @@ public class IdeaDetailActivity extends AppCompatActivity {
         super.onDestroy();
         audioProgressHandler.removeCallbacks(audioProgressRunnable);
         audioHelper.releaseAll();
+    }
+
+    private void onRemindClicked() {
+        if (currentIdea == null) {
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                return;
+            }
+        }
+        openDateTimePickerForReminder();
+    }
+
+    private void openDateTimePickerForReminder() {
+        if (currentIdea == null) {
+            return;
+        }
+        Calendar now = Calendar.getInstance();
+        DatePickerDialog dateDialog = new DatePickerDialog(
+                this,
+                (view, year, month, dayOfMonth) -> {
+                    Calendar suggested = Calendar.getInstance();
+                    suggested.add(Calendar.MINUTE, 1);
+
+                    TimePickerDialog timeDialog = new TimePickerDialog(
+                            this,
+                            (timeView, hourOfDay, minute) -> {
+                                Calendar target = Calendar.getInstance();
+                                target.set(year, month, dayOfMonth, hourOfDay, minute, 0);
+                                target.set(Calendar.MILLISECOND, 0);
+
+                                if (target.getTimeInMillis() <= System.currentTimeMillis()) {
+                                    Toast.makeText(
+                                            this,
+                                            "Escolha uma data e hora no futuro.",
+                                            Toast.LENGTH_LONG
+                                    ).show();
+                                    return;
+                                }
+
+                                boolean scheduled = NotificationHelper.scheduleReminder(
+                                        this, currentIdea, target.getTimeInMillis()
+                                );
+                                if (scheduled) {
+                                    String formatted = new SimpleDateFormat(
+                                            "dd/MM/yyyy 'às' HH:mm",
+                                            new Locale("pt", "BR")
+                                    ).format(target.getTime());
+                                    Toast.makeText(
+                                            this,
+                                            "🔔 Lembrete agendado para " + formatted + "!",
+                                            Toast.LENGTH_LONG
+                                    ).show();
+                                } else {
+                                    Toast.makeText(
+                                            this,
+                                            "Não foi possível agendar o lembrete.",
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                }
+                            },
+                            suggested.get(Calendar.HOUR_OF_DAY),
+                            suggested.get(Calendar.MINUTE),
+                            true
+                    );
+                    timeDialog.show();
+                },
+                now.get(Calendar.YEAR),
+                now.get(Calendar.MONTH),
+                now.get(Calendar.DAY_OF_MONTH)
+        );
+        dateDialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000L);
+        dateDialog.show();
     }
 
     private void loadIdea() {
@@ -505,11 +607,12 @@ public class IdeaDetailActivity extends AppCompatActivity {
             return;
         }
         cardDetailLocation.setVisibility(View.VISIBLE);
-        String coords = GeocodingHelper.formatCoordinates(
-                currentIdea.getLatitude(),
-                currentIdea.getLongitude()
-        );
+        final double lat = currentIdea.getLatitude();
+        final double lng = currentIdea.getLongitude();
+        final long targetId = currentIdea.getId();
+        final String coords = GeocodingHelper.formatCoordinates(lat, lng);
         String name = currentIdea.getLocationName();
+
         if (name != null && !name.trim().isEmpty() && !name.equals(coords)) {
             txtDetailLocationName.setText(name);
             txtDetailLocationCoords.setText(coords);
@@ -517,6 +620,20 @@ public class IdeaDetailActivity extends AppCompatActivity {
         } else {
             txtDetailLocationName.setText(coords);
             txtDetailLocationCoords.setVisibility(View.GONE);
+
+            // Se foi capturada offline (só coordenadas), resolve e salva o nome automaticamente ao ficar online
+            GeocodingHelper.resolveLocationName(lat, lng, (resolvedName, resolvedOnline) -> {
+                if (isFinishing() || isDestroyed() || !resolvedOnline) {
+                    return;
+                }
+                ideaDao.updateLocationName(targetId, resolvedName);
+                if (currentIdea != null && currentIdea.getId() == targetId) {
+                    currentIdea.setLocationName(resolvedName);
+                    txtDetailLocationName.setText(resolvedName);
+                    txtDetailLocationCoords.setText(coords);
+                    txtDetailLocationCoords.setVisibility(View.VISIBLE);
+                }
+            });
         }
     }
 

@@ -6,7 +6,7 @@
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
-    <!-- Permissões de rede, câmera, microfone, GPS e notificações -->
+    <!-- Permissões de rede, câmera, microfone, GPS, vibração e notificações -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
@@ -14,6 +14,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- Permite verificar apps de câmera no Android 11+ -->
     <queries>
@@ -68,6 +69,10 @@
 
         <activity
             android:name=".ui.IdeaMapActivity"
+            android:exported="false" />
+
+        <receiver
+            android:name=".utils.ReminderReceiver"
             android:exported="false" />
 
         <!-- FileProvider seguro para compartilhar fotos e vídeos com a câmera (content://) -->

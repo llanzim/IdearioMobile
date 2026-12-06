@@ -482,12 +482,25 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Botão de Lembrete (Notificação com PendingIntent) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemindDetail"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:text="🔔 Lembrar desta ideia depois"
+                android:textAllCaps="false"
+                android:textColor="@color/accent_cyan"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/accent_cyan" />
+
             <!-- Aviso quando a ideia está Concluída (RN02) -->
             <TextView
                 android:id="@+id/txtCompletedNotice"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:background="@drawable/bg_badge_pill"
                 android:gravity="center"
                 android:padding="10dp"
@@ -501,7 +514,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="14dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton

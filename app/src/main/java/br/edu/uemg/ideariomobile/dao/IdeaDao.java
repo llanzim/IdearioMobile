@@ -186,6 +186,27 @@ public class IdeaDao {
         }
     }
 
+    public boolean updateLocationName(long id, String locationName) {
+        if (id <= 0 || locationName == null || locationName.trim().isEmpty()) {
+            return false;
+        }
+        try {
+            SQLiteDatabase db = dbHelper.getWritableDatabase();
+            ContentValues values = new ContentValues();
+            values.put(DatabaseHelper.COL_IDEA_LOCATION_NAME, locationName.trim());
+            int rows = db.update(
+                    DatabaseHelper.TABLE_IDEA,
+                    values,
+                    DatabaseHelper.COL_IDEA_ID + " = ?",
+                    new String[]{String.valueOf(id)}
+            );
+            return rows > 0;
+        } catch (Exception e) {
+            Log.e(TAG, "Erro ao atualizar nome da localização ID=" + id, e);
+            return false;
+        }
+    }
+
     public OperationResult<Boolean> archive(long id) {
         if (id <= 0) {
             return OperationResult.error("ID de ideia inválido.");
