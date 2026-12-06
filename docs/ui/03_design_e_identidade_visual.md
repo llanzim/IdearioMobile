@@ -1,17 +1,17 @@
-# 🎨 Proposta de Design e Identidade Visual — Ideário Mobile
+# 🎨 Proposta de Design e Identidade Visual - Ideário Mobile
 
-**Projeto Individual — Programação III (Desenvolvimento Android)**  
-**Instituição:** Universidade do Estado de Minas Gerais (UEMG) — Unidade Acadêmica de Passos  
+**Projeto Individual - Programação III (Desenvolvimento Mobile)**  
+**Instituição:** Universidade do Estado de Minas Gerais (UEMG) - Unidade Acadêmica de Passos  
 **Curso:** Sistemas de Informação · 2º semestre de 2026  
 **Autor:** Allan Luiz Filipe Oliveira  
 **Professor Orientador:** Prof. Me. Eduardo Henrique Marques Ferreira  
-**Sistema de Design:** **Nebulosa** (*Nebulosa Cristal* — Modo Claro · *Nebulosa Neon* — Modo Escuro)
+**Sistema de Design:** **Nebulosa** (*Nebulosa Cristal* - Modo Claro · *Nebulosa Neon* - Modo Escuro)
 
 ---
 
 ## 1. Conceito e Personalidade da Marca
 
-> **Ideário — *Dê vida às suas ideias.***
+> **Ideário - *Dê vida às suas ideias.***
 
 A identidade visual do **Ideário Mobile** evolui o DNA do projeto original de Programação II (azul, roxo, rosa e lâmpada-broto) para uma linguagem **mobile nativa, contemporânea e autoral**, unindo **foco criativo** (Modo Escuro *Nebulosa Neon*) com **clareza diurna** (Modo Claro *Nebulosa Cristal*).
 
@@ -20,14 +20,14 @@ A identidade visual do **Ideário Mobile** evolui o DNA do projeto original de P
 
 ---
 
-## 2. Logo Oficial — *Cristal Branco*
+## 2. Logo Oficial - *Cristal Branco*
 
-<img src="./logo-crystal-white.jpg" alt="Logo Oficial Ideário Mobile — Cristal Branco" width="140" />
+<img src="./logo-crystal-white.jpg" alt="Logo Oficial Ideário Mobile - Cristal Branco" width="140" />
 
 ### 2.1 Anatomia e Significado do Símbolo
 - **Base Cristal Branco (`#F8FAFF`):** garante destaque imediato tanto em telas iniciais claras quanto escuras do Android, transmitindo limpeza e foco.
 - **Contorno da Lâmpada em Degradê (`#06B6D4 → #7C3AED → #EC4899`):** conecta tecnologia (ciano), inovação (violeta) e inspiração (rosa).
-- **Broto Interno (Folha Ciano + Folha Rosa):** traduz visualmente o slogan *"Dê vida às suas ideias"* — uma ideia que nasce e cresce até se tornar projeto.
+- **Broto Interno (Folha Ciano + Folha Rosa):** traduz visualmente o slogan *"Dê vida às suas ideias"* - uma ideia que nasce e cresce até se tornar projeto.
 - **Faísca Central Violeta + 3 Raios Superiores:** representam o momento exato do insight e a funcionalidade de **Ideia Instantânea**.
 
 ### 2.2 Especificação para Ícone Adaptativo Android (`mipmap-anydpi-v26`)
@@ -43,7 +43,7 @@ Para suportar todos os formatos de launcher (círculo, squircle, quadrado arredo
 
 ---
 
-## 3. Sistema de Cores — Dual Theme (`values/` e `values-night/`)
+## 3. Sistema de Cores - Dual Theme (`values/` e `values-night/`)
 
 O aplicativo suporta nativamente **dois temas completos**, acompanhando a configuração do Android e oferecendo alternância manual persistida via `SharedPreferences` + `AppCompatDelegate.setDefaultNightMode(...)`.
 
@@ -78,7 +78,7 @@ O aplicativo suporta nativamente **dois temas completos**, acompanhando a config
 
 ### 3.3 Recursos Android Prontos (`colors.xml`)
 
-**`app/src/main/res/values/colors.xml` (Modo Claro — Nebulosa Cristal):**
+**`app/src/main/res/values/colors.xml` (Modo Claro - Nebulosa Cristal):**
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -114,7 +114,7 @@ O aplicativo suporta nativamente **dois temas completos**, acompanhando a config
 </resources>
 ```
 
-**`app/src/main/res/values-night/colors.xml` (Modo Escuro — Nebulosa Neon):**
+**`app/src/main/res/values-night/colors.xml` (Modo Escuro - Nebulosa Neon):**
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
@@ -154,7 +154,7 @@ O aplicativo suporta nativamente **dois temas completos**, acompanhando a config
 
 ## 4. Tipografia, Espaçamento e Geometria
 
-- **Família tipográfica:** Roboto (fonte nativa Android Material Design — zero dependência externa e renderização ótima).
+- **Família tipográfica:** Roboto (fonte nativa Android Material Design - zero dependência externa e renderização ótima).
 - **Escala tipográfica (`sp`):**
     - **Título de marca / KPI numérico:** `22sp`–`24sp`, Bold (`sans-serif-medium` / `bold`)
     - **Título de tela:** `18sp`–`20sp`, Bold
@@ -186,7 +186,7 @@ O aplicativo suporta nativamente **dois temas completos**, acompanhando a config
     - **Nota de voz:** player compacto com `SeekBar`, tempo decorrido/total e botão Ouvir/Pausar;
     - **Rascunho:** prévia em superfície branca (`#FFFFFF`) para fidelidade das cores desenhadas no `SketchCanvasView` em ambos os temas;
     - **Notificação:** ícone monocromático vetorial da lâmpada com broto (`res/drawable/ic_stat_ideario.xml`) na barra de status.
-7. **Navegação Inferior:** 3 destinos principais — **🏠 Início (Dashboard)**, **💡 Ideias** e **🗺️ Mapa**.
+7. **Navegação Inferior:** 3 destinos principais - **🏠 Início (Dashboard)**, **💡 Ideias** e **🗺️ Mapa**.
 8. **Feedback, Estados Vazios e Erros:**
     - **Estado vazio:** mensagem objetiva sugerindo a próxima ação;
     - **Confirmações críticas:** `AlertDialog` com tema sincronizado (claro/escuro) para Arquivar, Excluir e seleção de origem de mídia;
@@ -197,7 +197,7 @@ O aplicativo suporta nativamente **dois temas completos**, acompanhando a config
 ## 6. Protótipo Interativo de Referência
 
 As diretrizes visuais deste documento (Sistema Nebulosa Claro/Escuro e logo *Cristal Branco*) estão demonstradas no protótipo navegável publicado via GitHub Pages:
-- `docs/ui/prototypes/prototipo_ideario_android.html` (v2 — Sistema Nebulosa).
+- `docs/ui/prototypes/prototipo_ideario_android.html` (v2 - Sistema Nebulosa).
 
 > [!NOTE]
 > Este artefato corresponde a `docs/ui/03_design_e_identidade_visual.md` no repositório do projeto e documenta os recursos `colors.xml`, `themes.xml`, `drawables` e `mipmaps` da versão `v1.0.0`.

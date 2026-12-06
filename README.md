@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="./docs/ui/logo-crystal-white.jpg" alt="Logo Oficial Ideário Mobile — Cristal Branco" width="140" />
+<img src="./docs/ui/logo-crystal-white.jpg" alt="Logo Oficial Ideário Mobile - Cristal Branco" width="140" />
 
 # 💡 Ideário Mobile
 
-**Dê vida às suas ideias — agora na palma da mão.**
+**Dê vida às suas ideias.**
 
 `Android (API 23–37)` · `Java 11` · `Gradle KTS` · `SQLite` · `osmdroid` · `Material Design`
 
-Aplicativo Android desenvolvido como adaptação e evolução mobile do projeto web **[Ideário](https://github.com/llanzim/Ideario)** para a disciplina de **Programação III — Desenvolvimento Android**.
+Aplicativo Android desenvolvido como adaptação e evolução mobile do projeto web **[Ideário](https://github.com/llanzim/Ideario)** para a disciplina de **Programação III - Desenvolvimento Mobile**.
 
-**Universidade do Estado de Minas Gerais (UEMG) — Unidade Acadêmica de Passos**  
+**Universidade do Estado de Minas Gerais (UEMG) - Unidade Acadêmica de Passos**  
 Curso de Sistemas de Informação · 2º semestre de 2026  
 **Desenvolvedor:** Allan Luiz Filipe Oliveira · **Professor Orientador:** Prof. Me. Eduardo Henrique Marques Ferreira
 
@@ -22,7 +22,7 @@ Curso de Sistemas de Informação · 2º semestre de 2026
 
 O **Ideário Mobile** é um caderno multimídia para registrar, organizar e acompanhar a evolução de ideias desde o primeiro insight até a conclusão ou arquivamento.
 
-Mantendo o núcleo de gestão do projeto original (dashboard, categorias, prioridades, status, busca, filtros e arquivamento), a versão Android traz uma **identidade visual própria (Sistema Nebulosa — Modos Claro e Escuro)** com a **logo *Cristal Branco*** e integra os **recursos nativos do smartphone** para capturar ideias no momento em que surgem: **abertura rápida pelo giroscópio (com vibração tátil)**, **foto e vídeo pela câmera ou galeria do aparelho**, **nota de voz estilo WhatsApp (segurar / arrastar para travar)**, **quadro de rascunho (`Canvas`)**, **GPS + Mapa de Ideias (`osmdroid`)** e **lembretes agendáveis com data e hora**.
+Mantendo o núcleo de gestão do projeto original (dashboard, categorias, prioridades, status, busca, filtros e arquivamento), a versão Android traz uma **identidade visual própria (Sistema Nebulosa - Modos Claro e Escuro)** com a **logo *Cristal Branco*** e integra os **recursos nativos do smartphone** para capturar ideias no momento em que surgem: **abertura rápida pelo giroscópio (com vibração tátil)**, **foto e vídeo pela câmera ou galeria do aparelho**, **nota de voz estilo WhatsApp (segurar / arrastar para travar)**, **quadro de rascunho (`Canvas`)**, **GPS + Mapa de Ideias (`osmdroid`)** e **lembretes agendáveis com data e hora**.
 
 ---
 
@@ -54,11 +54,11 @@ Mantendo o núcleo de gestão do projeto original (dashboard, categorias, priori
 
 ---
 
-## 🎨 Identidade Visual — Sistema Nebulosa
+## 🎨 Identidade Visual - Sistema Nebulosa
 
 - **Logo oficial:** **Cristal Branco** (lâmpada com broto interno em degradê Ciano `#06B6D4` → Violeta `#7C3AED` → Rosa `#EC4899` sobre base `#F8FAFF`).
-- **☀️ Modo Claro (*Nebulosa Cristal* — `values/`):** fundo `#F4F7FE`, cards `#FFFFFF`, acentos `#0891B2` / `#7C3AED` / `#DB2777`.
-- **🌙 Modo Escuro (*Nebulosa Neon* — `values-night/`):** fundo `#070B14`, cards `#11192C`, acentos `#22D3EE` / `#8B5CF6` / `#EC4899`.
+- **☀️ Modo Claro (*Nebulosa Cristal* - `values/`):** fundo `#F4F7FE`, cards `#FFFFFF`, acentos `#0891B2` / `#7C3AED` / `#DB2777`.
+- **🌙 Modo Escuro (*Nebulosa Neon* - `values-night/`):** fundo `#070B14`, cards `#11192C`, acentos `#22D3EE` / `#8B5CF6` / `#EC4899`.
 
 ---
 
@@ -82,8 +82,8 @@ Mantendo o núcleo de gestão do projeto original (dashboard, categorias, priori
 | [`docs/qa/04_plano_e_registro_de_testes.md`](docs/qa/04_plano_e_registro_de_testes.md) | Testes unitários JUnit (`15/15`), testes por etapa (`45/45`), teste total E2E (`3/3`) e Bug Log | ✅ Aprovado (`v1.0.0`) |
 
 ### 🖥️ Protótipos Interativos (GitHub Pages)
-- 📱 **[Protótipo Interativo — Ideário Mobile (Sistema Nebulosa)](https://llanzim.github.io/IdearioMobile/ui/prototypes/prototipo_ideario_android.html)**
-- 🌐 **[Protótipo de Referência — Ideário Web Original](https://llanzim.github.io/IdearioMobile/ui/prototypes/prototipo_ideario_web_original.html)**
+- 📱 **[Protótipo Interativo - Ideário Mobile (Sistema Nebulosa)](https://llanzim.github.io/IdearioMobile/ui/prototypes/prototipo_ideario_android.html)**
+- 🌐 **[Protótipo de Referência - Ideário Web Original](https://llanzim.github.io/IdearioMobile/ui/prototypes/prototipo_ideario_web_original.html)**
 
 ---
 
@@ -110,18 +110,18 @@ Mantendo o núcleo de gestão do projeto original (dashboard, categorias, priori
 - [x] `03` Design, Identidade Visual (*Sistema Nebulosa*) e Logo oficial (*Cristal Branco*)
 - [x] `04` Plano e Registro de Testes (por etapa + E2E + Bug Log)
 
-### Implementação — Escopo Principal (`v1.0.0` Concluída ✅)
+### Implementação - Escopo Principal (`v1.0.0` Concluída ✅)
 - [x] **Etapa 1:** Estrutura base do projeto, Gradle, `AndroidManifest.xml`, `FileProvider`, Tema Nebulosa (Claro/Escuro) e Logo *Cristal Branco* + Testes `CT-E1` *(5/5 no S24 Ultra)*
 - [x] **Etapa 2:** Banco SQLite (`DatabaseHelper`, seed das 10 categorias, `CategoryDao`, `IdeaDao`, `IdeaFilterService`, `OperationResult`) + Testes `CT-E2` *(5/5)* e JUnit *(10/10)*
 - [x] **Etapa 3:** Dashboard (`MainActivity`), Listagem (`IdeaListActivity` + `IdeaAdapter` + `ContextMenu`), Detalhes (`IdeaDetailActivity`) e Formulário (`IdeaFormActivity`) + Testes `CT-E3` *(8/8)*
 - [x] **Etapa 4:** Câmera (Foto `.jpg` + Vídeo `.mp4` com `VideoView`), Galeria Interna com miniaturas e importação da galeria do aparelho (`MediaGalleryActivity`) + Testes `CT-E4` *(6/6)*
-- [x] **Etapa 5:** Microfone — gravador estilo WhatsApp (segurar/arrastar para travar) e reprodução de Nota de Voz (`.m4a`) com `AudioHelper` + Testes `CT-E5` *(5/5)*
+- [x] **Etapa 5:** Microfone - gravador estilo WhatsApp (segurar/arrastar para travar) e reprodução de Nota de Voz (`.m4a`) com `AudioHelper` + Testes `CT-E5` *(5/5)*
 - [x] **Etapa 6:** Quadro de Rascunho (`SketchCanvasView` multi-cores + export PNG) + Testes `CT-E6` *(4/4)*
 - [x] **Etapa 7:** GPS (`LocationManager`), Geocodificação HTTPS (com atualização automática offline→online) e Mapa de Ideias (`osmdroid`) + Testes `CT-E7` *(6/6)*
 - [x] **Etapa 8:** Giroscópio com vibração suave e Notificações agendáveis (`AlarmManager` + `NotificationChannel` + `PendingIntent` + ícone monocromático) + Testes `CT-E8` *(6/6 + 5/5 JUnit)*
-- [x] **Fechamento:** Testes Totais Integrados (`E2E-01`, `E2E-02`, `E2E-03` — `3/3` aprovados), revisão de código e entrega `v1.0.0` no GitHub
+- [x] **Fechamento:** Testes Totais Integrados (`E2E-01`, `E2E-02`, `E2E-03` - `3/3` aprovados), revisão de código e entrega `v1.0.0` no GitHub
 
-### Backlog de Evoluções — Pós-v1.0 *(Prioridade Baixa)*
+### Backlog de Evoluções - Pós-v1.0 *(Prioridade Baixa)*
 - [ ] **Usabilidade rápida na lista de ideias (`RecyclerView` + `ItemTouchHelper`):**
     - Botões de **1 toque direto no card** para alternar status (*Em andamento* / *Concluída*) sem precisar abrir a tela de edição.
     - Gestos de **arraste lateral (*swipe*)** no card para **Arquivar** ou **Excluir** (com confirmação / *Snackbar* de desfazer).
@@ -139,5 +139,5 @@ Mantendo o núcleo de gestão do projeto original (dashboard, categorias, priori
 
 - **Desenvolvedor:** Allan Luiz Filipe Oliveira
 - **Professor Orientador:** Prof. Me. Eduardo Henrique Marques Ferreira
-- **Disciplina:** Programação III — Desenvolvimento Mobile
-- **Instituição:** Universidade do Estado de Minas Gerais (UEMG) — Unidade Acadêmica de Passos
+- **Disciplina:** Programação III - Desenvolvimento Mobile
+- **Instituição:** Universidade do Estado de Minas Gerais (UEMG) - Unidade Acadêmica de Passos

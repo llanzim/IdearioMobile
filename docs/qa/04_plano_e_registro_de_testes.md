@@ -1,7 +1,7 @@
-# 🧪 Plano e Registro de Testes — Ideário Mobile
+# 🧪 Plano e Registro de Testes - Ideário Mobile
 
-**Projeto Individual — Programação III (Desenvolvimento Android)**  
-**Instituição:** Universidade do Estado de Minas Gerais (UEMG) — Unidade Acadêmica de Passos  
+**Projeto Individual - Programação III (Desenvolvimento Mobile)**  
+**Instituição:** Universidade do Estado de Minas Gerais (UEMG) - Unidade Acadêmica de Passos  
 **Curso:** Sistemas de Informação · 2º semestre de 2026  
 **Autor:** Allan Luiz Filipe Oliveira  
 **Professor Orientador:** Prof. Me. Eduardo Henrique Marques Ferreira  
@@ -19,10 +19,10 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 4. **Teste Total Integrado (End-to-End):** validação completa de ponta a ponta no dispositivo físico antes do fechamento da versão `v1.0.0`.
 
 ### Legenda de Status
-- `⬜ Pendente` — aguardando execução
-- `✅ Passou` — comportamento idêntico ao esperado
-- `❌ Falhou` — divergência encontrada (abrir registro na Seção 5)
-- `🔁 Revalidado` — corrigido e aprovado em novo teste
+- `⬜ Pendente` - aguardando execução
+- `✅ Passou` - comportamento idêntico ao esperado
+- `❌ Falhou` - divergência encontrada (abrir registro na Seção 5)
+- `🔁 Revalidado` - corrigido e aprovado em novo teste
 
 ### Ambientes de Teste Utilizados
 
@@ -33,7 +33,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-## 2. Suite de Testes Unitários Automatizados (JUnit — `app/src/test/` · `ENV-02`)
+## 2. Suite de Testes Unitários Automatizados (JUnit - `app/src/test/` · `ENV-02`)
 
 | ID | Classe / Método Alvo | Cenário Testado | Resultado Esperado | Status | Data |
 |---|---|---|---|:-:|:-:|
@@ -52,7 +52,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ## 3. Registro de Testes por Etapa (Incrementais)
 
-### Etapa 1 — Estrutura Base, Tema Nebulosa (Claro/Escuro) e Logo Cristal Branco
+### Etapa 1 - Estrutura Base, Tema Nebulosa (Claro/Escuro) e Logo Cristal Branco
 *Critério de saída: projeto compila limpo, logo adaptativa exibida corretamente e alternância Claro/Escuro funcionando e persistida.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -65,7 +65,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-### Etapa 2 — Banco SQLite, Model, DAO e Seed das 10 Categorias
+### Etapa 2 - Banco SQLite, Model, DAO e Seed das 10 Categorias
 *Critério de saída: banco criado com integridade referencial, 10 categorias únicas, CRUD seguro e sem vazamento de `Cursor`.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -78,7 +78,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-### Etapa 3 — Dashboard, Listagem, Busca, Filtros, Detalhes e Formulário
+### Etapa 3 - Dashboard, Listagem, Busca, Filtros, Detalhes e Formulário
 *Critério de saída: todo o núcleo funcional do Ideário Web funcionando no Android com validações, confirmações e ciclo de vida `onResume()`.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -94,7 +94,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-### Etapa 4 — Câmera (Foto + Vídeo), `FileProvider` e Galeria Interna
+### Etapa 4 - Câmera (Foto + Vídeo), `FileProvider` e Galeria Interna
 *Critério de saída: captura e exibição de foto e vídeo via `FileProvider`, galeria funcional e zero crash em cancelamento ou permissão negada.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -108,7 +108,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-### Etapa 5 — Microfone (Nota de Voz)
+### Etapa 5 - Microfone (Nota de Voz)
 *Critério de saída: gravação `.m4a` e reprodução com `MediaPlayer` estáveis, com liberação correta de recursos.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -121,7 +121,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-### Etapa 6 — Quadro de Rascunho Livre (`SketchCanvasView`)
+### Etapa 6 - Quadro de Rascunho Livre (`SketchCanvasView`)
 *Critério de saída: desenho multi-cores fluido, export PNG salvo corretamente e visível em Claro e Escuro.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -133,7 +133,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-### Etapa 7 — GPS, Internet (Nominatim HTTPS) e Mapa de Ideias (`osmdroid`)
+### Etapa 7 - GPS, Internet (Nominatim HTTPS) e Mapa de Ideias (`osmdroid`)
 *Critério de saída: captura de coordenadas, nome de local via HTTPS, fallback offline e marcadores clicáveis no mapa.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -147,7 +147,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-### Etapa 8 — Giroscópio (*Ideia Instantânea*) e Notificações (`PendingIntent`)
+### Etapa 8 - Giroscópio (*Ideia Instantânea*) e Notificações (`PendingIntent`)
 *Critério de saída: gesto no giroscópio abre cadastro instantâneo com cooldown controlado; notificação abre detalhes corretamente no Android 13+.*
 
 | ID | Requisito | Cenário de Teste | Resultado Esperado | Amb. | Status | Data | Obs. |
@@ -161,7 +161,7 @@ A qualidade do **Ideário Mobile** será validada em **quatro níveis complement
 
 ---
 
-## 4. Teste Total Integrado (End-to-End — Pré-Entrega)
+## 4. Teste Total Integrado (End-to-End - Pré-Entrega)
 
 Executado **após todas as 8 etapas concluídas**, validando o aplicativo inteiro no S24 Ultra:
 

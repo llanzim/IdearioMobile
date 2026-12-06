@@ -1,7 +1,7 @@
-# 🏗️ Modelagem e Arquitetura — Ideário Mobile
+# 🏗️ Modelagem e Arquitetura - Ideário Mobile
 
-**Projeto Individual — Programação III (Desenvolvimento Android)**  
-**Instituição:** Universidade do Estado de Minas Gerais (UEMG) — Unidade Acadêmica de Passos  
+**Projeto Individual - Programação III (Desenvolvimento Mobile)**  
+**Instituição:** Universidade do Estado de Minas Gerais (UEMG) - Unidade Acadêmica de Passos  
 **Curso:** Sistemas de Informação · 2º semestre de 2026  
 **Autor:** Allan Luiz Filipe Oliveira  
 **Professor Orientador:** Prof. Me. Eduardo Henrique Marques Ferreira  
@@ -101,7 +101,7 @@ app/src/main/java/br/edu/uemg/ideariomobile/
 
 ---
 
-## 2. Modelagem de Dados (SQLite — `ideario.db`)
+## 2. Modelagem de Dados (SQLite - `ideario.db`)
 
 Evolução do modelo relacional original de `banco/ideario.sql` para SQLite com colunas técnicas em inglês e mapeamento direto para futura integração com a API Web.
 
